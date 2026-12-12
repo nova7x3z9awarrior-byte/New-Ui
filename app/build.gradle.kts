@@ -4,7 +4,7 @@ plugins {
 
 android {
   namespace = "com.nexaplay.video"
-  compileSdk { version = release(37) }
+  compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
     applicationId = "com.aistudio.nexaplayer.nx30vp"
@@ -70,7 +70,7 @@ dependencies {
   implementation("androidx.recyclerview:recyclerview:1.3.2")
   implementation("androidx.biometric:biometric:1.1.0")
   implementation("androidx.core:core:1.18.0")
-  implementation("dev.jdtech.mpv:libmpv:1.1.0")
+  implementation("dev.jdtech.mpv:libmpv:1.0.0")
   // Unused dependencies removed/commented out to reduce APK size:
   // implementation(libs.androidx.core.ktx)
 
