@@ -4,7 +4,7 @@ plugins {
 
 android {
   namespace = "com.nexaplay.video"
-  compileSdk { version = release(36) { minorApiLevel = 1 } }
+  compileSdk { version = release(37) }
 
   defaultConfig {
     applicationId = "com.aistudio.nexaplayer.nx30vp"
