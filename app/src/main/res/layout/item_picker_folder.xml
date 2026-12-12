@@ -4,20 +4,30 @@
     android:id="@+id/pickerRowRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_row_ripple_gray"
+    android:layout_marginHorizontal="14dp"
+    android:layout_marginVertical="4dp"
+    android:background="@drawable/bg_bento_card"
+    android:foreground="@drawable/bg_row_ripple_gray"
     android:gravity="center_vertical"
-    android:minHeight="62dp"
+    android:minHeight="66dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp"
+    android:paddingHorizontal="14dp"
     android:paddingVertical="10dp">
 
-    <ImageView
-        android:id="@+id/ivPickerFolderIcon"
+    <FrameLayout
         android:layout_width="40dp"
-        android:layout_height="34dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_folder"
-        app:tint="#686D76" />
+        android:layout_height="40dp"
+        android:background="@drawable/bg_folder_badge_dark">
+
+        <ImageView
+            android:id="@+id/ivPickerFolderIcon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_folder"
+            app:tint="@color/nexa_lime" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -31,9 +41,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="@font/outfit"
             android:maxLines="1"
             android:textColor="@color/nexa_text_primary"
-            android:textSize="15sp" />
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvPickerFolderSub"
@@ -42,7 +54,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/nexa_text_muted"
+            android:textColor="@color/nexa_text_secondary"
             android:textSize="12sp" />
     </LinearLayout>
 

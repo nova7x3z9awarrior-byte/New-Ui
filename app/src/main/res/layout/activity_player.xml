@@ -13,17 +13,10 @@
         android:clipChildren="false">
 
         <TextureView
-            android:id="@+id/exoTextureView"
+            android:id="@+id/mpvTextureView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_gravity="center" />
-
-        <org.videolan.libvlc.util.VLCVideoLayout
-            android:id="@+id/vlcVideoLayout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fitsSystemWindows="false"
-            android:visibility="gone" />
     </FrameLayout>
 
     <View
@@ -48,37 +41,40 @@
         android:maxWidth="620dp"
         android:visibility="gone" />
 
+    <!-- Dynamic-Island Top HUD Pill (Volume / Brightness) -->
     <LinearLayout
         android:id="@+id/topHudPill"
         android:layout_width="wrap_content"
-        android:layout_height="28dp"
+        android:layout_height="32dp"
         android:layout_alignParentTop="true"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="16dp"
         android:background="@drawable/bg_top_hud_pill"
-        android:elevation="0dp"
+        android:elevation="6dp"
         android:gravity="center"
-        android:minWidth="56dp"
+        android:minWidth="68dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="12dp"
         android:visibility="gone">
 
         <ImageView
             android:id="@+id/ivTopHudIcon"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
             android:contentDescription="@null"
-            android:src="@drawable/ic_volume" />
+            android:src="@drawable/ic_volume"
+            android:tint="#B7F34D" />
 
         <TextView
             android:id="@+id/tvTopHudPercent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:fontFamily="@font/roboto"
+            android:layout_marginStart="6dp"
+            android:fontFamily="@font/outfit"
+            android:fontFeatureSettings="tnum"
             android:text="100%"
-            android:textColor="#FFFFFF"
-            android:textSize="11.5sp"
+            android:textColor="#F5F7FA"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -87,36 +83,33 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
+        android:background="@drawable/bg_player_controls"
         android:gravity="center"
         android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
         android:visibility="gone">
 
         <TextView
             android:id="@+id/tvSeekTarget"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/roboto"
-            android:shadowColor="#CC000000"
-            android:shadowDx="0"
-            android:shadowDy="2"
-            android:shadowRadius="8"
+            android:fontFamily="@font/outfit"
+            android:fontFeatureSettings="tnum"
             android:text="00:00"
             android:textColor="#FFFFFF"
-            android:textSize="32sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvSeekDelta"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/roboto"
-            android:shadowColor="#CC000000"
-            android:shadowDx="0"
-            android:shadowDy="2"
-            android:shadowRadius="6"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFeatureSettings="tnum"
             android:text="[+00:10]"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:textColor="#B7F34D"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -126,10 +119,12 @@
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
         android:background="@drawable/bg_top_hud_pill"
-        android:fontFamily="@font/roboto"
-        android:paddingHorizontal="15dp"
-        android:paddingVertical="7dp"
-        android:textColor="#FFFFFF"
+        android:elevation="6dp"
+        android:fontFamily="@font/outfit"
+        android:fontFeatureSettings="tnum"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:textColor="#F5F7FA"
         android:textSize="13.5sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -141,11 +136,12 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="28dp"
         android:background="@drawable/bg_top_hud_pill"
-        android:fontFamily="@font/roboto"
+        android:elevation="6dp"
+        android:fontFamily="@font/outfit"
         android:paddingHorizontal="14dp"
         android:paddingVertical="5dp"
         android:text="2X Fast Play"
-        android:textColor="#4A89F3"
+        android:textColor="#B7F34D"
         android:textSize="12sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -155,12 +151,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="58dp"
+        android:layout_marginTop="62dp"
         android:background="@drawable/bg_top_hud_pill"
-        android:fontFamily="@font/roboto"
+        android:elevation="6dp"
+        android:fontFamily="@font/outfit"
+        android:fontFeatureSettings="tnum"
         android:paddingHorizontal="12dp"
         android:paddingVertical="4dp"
-        android:textColor="#4A89F3"
+        android:textColor="#32C9BD"
         android:textSize="11.5sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -173,12 +171,14 @@
         android:layout_centerVertical="true"
         android:layout_marginStart="42dp"
         android:background="@drawable/bg_top_hud_pill"
-        android:fontFamily="@font/roboto"
+        android:elevation="6dp"
+        android:fontFamily="@font/outfit"
+        android:fontFeatureSettings="tnum"
         android:paddingHorizontal="16dp"
-        android:paddingVertical="10dp"
+        android:paddingVertical="9dp"
         android:text="-10s"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
+        android:textColor="#F5F7FA"
+        android:textSize="14.5sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
@@ -190,12 +190,14 @@
         android:layout_centerVertical="true"
         android:layout_marginEnd="42dp"
         android:background="@drawable/bg_top_hud_pill"
-        android:fontFamily="@font/roboto"
+        android:elevation="6dp"
+        android:fontFamily="@font/outfit"
+        android:fontFeatureSettings="tnum"
         android:paddingHorizontal="16dp"
-        android:paddingVertical="10dp"
+        android:paddingVertical="9dp"
         android:text="+10s"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
+        android:textColor="#F5F7FA"
+        android:textSize="14.5sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
@@ -206,17 +208,17 @@
 
         <ImageView
             android:id="@+id/btnUnlock"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_alignParentStart="true"
             android:layout_alignParentBottom="true"
             android:layout_marginStart="18dp"
             android:layout_marginBottom="20dp"
             android:background="@drawable/bg_lock_circle_unstroked"
             android:contentDescription="@string/cd_unlock_screen"
-            android:padding="12dp"
+            android:padding="13dp"
             android:src="@drawable/ic_unlock"
-            android:tint="#FFFFFF"
+            android:tint="#B7F34D"
             android:visibility="gone" />
     </RelativeLayout>
 
@@ -237,7 +239,7 @@
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="176dp"
+            android:layout_height="184dp"
             android:layout_alignParentBottom="true"
             android:background="@drawable/scrim_bottom" />
 
@@ -250,9 +252,9 @@
             android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
-            android:paddingTop="8dp">
+            android:paddingTop="10dp">
 
-            <!-- Landscape Header: Centered filename above Left(Back, Queue) + Right(Screenshot, Mute, Rotate) -->
+            <!-- Landscape Header -->
             <LinearLayout
                 android:id="@+id/topHeaderLandscape"
                 android:layout_width="match_parent"
@@ -270,23 +272,23 @@
                     android:layout_marginHorizontal="36dp"
                     android:layout_marginBottom="4dp"
                     android:ellipsize="end"
-                    android:fontFamily="@font/roboto"
+                    android:fontFamily="@font/outfit"
                     android:gravity="center"
                     android:maxLines="1"
                     android:shadowColor="#E6000000"
                     android:shadowDx="0"
                     android:shadowDy="1"
-                    android:shadowRadius="3"
-                    android:textColor="#BFFFFFFF"
-                    android:textSize="13sp" />
+                    android:shadowRadius="4"
+                    android:textColor="#EEF2F6"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
 
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                    android:minHeight="42dp"
-                    android:translationY="-2dp">
+                    android:minHeight="42dp">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -300,26 +302,26 @@
                             android:id="@+id/btnPlayerBackLand"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_player_btn_press"
+                            android:background="@drawable/bg_player_tool_circle"
                             android:clickable="true"
                             android:contentDescription="@string/cd_back"
                             android:focusable="true"
-                            android:padding="8dp"
+                            android:padding="9dp"
                             android:src="@drawable/ic_back"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
 
                         <ImageView
                             android:id="@+id/btnQueueLand"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:layout_marginStart="14dp"
-                            android:background="@drawable/bg_player_btn_press"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_player_tool_circle"
                             android:clickable="true"
                             android:contentDescription="@string/cd_playlist_queue"
                             android:focusable="true"
-                            android:padding="8dp"
+                            android:padding="9dp"
                             android:src="@drawable/ic_queue_play"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -335,44 +337,44 @@
                             android:id="@+id/btnScreenshotLand"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_player_btn_press"
+                            android:background="@drawable/bg_player_tool_circle"
                             android:clickable="true"
                             android:contentDescription="@string/cd_screenshot"
                             android:focusable="true"
-                            android:padding="8dp"
+                            android:padding="9dp"
                             android:src="@drawable/ic_camera_outline"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
 
                         <ImageView
                             android:id="@+id/btnMuteLand"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:layout_marginStart="16dp"
-                            android:background="@drawable/bg_player_btn_press"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_player_tool_circle"
                             android:clickable="true"
                             android:contentDescription="@string/cd_mute"
                             android:focusable="true"
-                            android:padding="8dp"
+                            android:padding="9dp"
                             android:src="@drawable/ic_volume"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
 
                         <ImageView
                             android:id="@+id/btnRotateLand"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:layout_marginStart="16dp"
-                            android:background="@drawable/bg_player_btn_press"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/bg_player_tool_circle"
                             android:clickable="true"
                             android:contentDescription="@string/cd_rotate"
                             android:focusable="true"
-                            android:padding="8dp"
+                            android:padding="9dp"
                             android:src="@drawable/ic_rotate_tilt"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
                     </LinearLayout>
                 </RelativeLayout>
             </LinearLayout>
 
-            <!-- Portrait Header: Left(Back, Queue), Center(2-line title), Right(Vertical stack: Rotate, Mute, Screenshot) -->
+            <!-- Portrait Header -->
             <LinearLayout
                 android:id="@+id/topHeaderPortrait"
                 android:layout_width="match_parent"
@@ -388,33 +390,32 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingTop="4dp"
-                    android:translationY="-2dp">
+                    android:paddingTop="2dp">
 
                     <ImageView
                         android:id="@+id/btnPlayerBackPort"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/bg_player_btn_press"
+                        android:background="@drawable/bg_player_tool_circle"
                         android:clickable="true"
                         android:contentDescription="@string/cd_back"
                         android:focusable="true"
-                        android:padding="8dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_back"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
 
                     <ImageView
                         android:id="@+id/btnQueuePort"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_player_btn_press"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_player_tool_circle"
                         android:clickable="true"
                         android:contentDescription="@string/cd_playlist_queue"
                         android:focusable="true"
-                        android:padding="8dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_queue_play"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
                 </LinearLayout>
 
                 <TextView
@@ -424,17 +425,18 @@
                     android:layout_marginTop="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:fontFamily="@font/roboto"
+                    android:fontFamily="@font/outfit"
                     android:gravity="center"
                     android:lineSpacingExtra="2dp"
                     android:maxLines="2"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="8dp"
                     android:shadowColor="#E6000000"
                     android:shadowDx="0"
                     android:shadowDy="1"
-                    android:shadowRadius="3"
-                    android:textColor="#BFFFFFFF"
-                    android:textSize="12sp" />
+                    android:shadowRadius="4"
+                    android:textColor="#EEF2F6"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/topRightIconsPort"
@@ -442,46 +444,45 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingTop="4dp"
-                    android:translationY="-2dp">
+                    android:paddingTop="2dp">
 
                     <ImageView
                         android:id="@+id/btnRotatePort"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/bg_player_btn_press"
+                        android:background="@drawable/bg_player_tool_circle"
                         android:clickable="true"
                         android:contentDescription="@string/cd_rotate"
                         android:focusable="true"
-                        android:padding="8dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_rotate_tilt"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
 
                     <ImageView
                         android:id="@+id/btnMutePort"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_player_btn_press"
+                        android:background="@drawable/bg_player_tool_circle"
                         android:clickable="true"
                         android:contentDescription="@string/cd_mute"
                         android:focusable="true"
-                        android:padding="8dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_volume"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
 
                     <ImageView
                         android:id="@+id/btnScreenshotPort"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_player_btn_press"
+                        android:background="@drawable/bg_player_tool_circle"
                         android:clickable="true"
                         android:contentDescription="@string/cd_screenshot"
                         android:focusable="true"
-                        android:padding="8dp"
+                        android:padding="9dp"
                         android:src="@drawable/ic_camera_outline"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -505,91 +506,91 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
-                android:layout_marginBottom="11dp"
+                android:layout_marginBottom="10dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:translationY="16dp"
+                android:translationY="12dp"
                 android:translationZ="2dp">
 
                 <ImageView
                     android:id="@+id/btnFloatAudio"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:background="@drawable/bg_player_btn_press"
+                    android:background="@drawable/bg_player_tool_circle"
                     android:clickable="true"
                     android:contentDescription="@string/cd_audio_track"
                     android:focusable="true"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_music_note_outline"
-                    android:tint="#FFFFFF" />
+                    android:tint="#F5F7FA" />
 
                 <ImageView
                     android:id="@+id/btnFloatSub"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_player_btn_press"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_player_tool_circle"
                     android:clickable="true"
                     android:contentDescription="@string/cd_subtitles"
                     android:focusable="true"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_cc_box"
-                    android:tint="#FFFFFF" />
+                    android:tint="#F5F7FA" />
 
                 <ImageView
                     android:id="@+id/btnFloatBgPlay"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_player_btn_press"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_player_tool_circle"
                     android:clickable="true"
                     android:contentDescription="@string/cd_bg_play"
                     android:focusable="true"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_headphone"
-                    android:tint="#FFFFFF" />
+                    android:tint="#F5F7FA" />
 
                 <ImageView
                     android:id="@+id/btnFloatPip"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_player_btn_press"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_player_tool_circle"
                     android:clickable="true"
                     android:contentDescription="@string/cd_pip"
                     android:focusable="true"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_pip_box"
-                    android:tint="#FFFFFF" />
+                    android:tint="#F5F7FA" />
 
                 <ImageView
                     android:id="@+id/btnFloatSpeed"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_player_btn_press"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_player_tool_circle"
                     android:clickable="true"
                     android:contentDescription="@string/cd_speed"
                     android:focusable="true"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_speed_gauge"
-                    android:tint="#FFFFFF" />
+                    android:tint="#F5F7FA" />
 
                 <ImageView
                     android:id="@+id/btnFloatTools"
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_player_btn_press"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_player_tool_circle"
                     android:clickable="true"
                     android:contentDescription="@string/cd_playback_settings"
                     android:focusable="true"
-                    android:padding="7dp"
+                    android:padding="8dp"
                     android:src="@drawable/ic_tools_play_gear"
-                    android:tint="#FFFFFF" />
+                    android:tint="#F5F7FA" />
             </LinearLayout>
 
-            <!-- White Seek / Progress Bar -->
+            <!-- Electric Lime Seek / Progress Bar -->
             <FrameLayout
                 android:id="@+id/seekBarRow"
                 android:layout_width="match_parent"
@@ -600,7 +601,7 @@
                     android:id="@+id/seekBar"
                     android:layout_width="match_parent"
                     android:layout_height="28dp"
-                    android:maxHeight="3.5dp"
+                    android:maxHeight="4dp"
                     android:minHeight="28dp"
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
@@ -628,15 +629,16 @@
                     android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/roboto"
+                    android:fontFamily="@font/plus_jakarta_sans"
                     android:fontFeatureSettings="tnum"
                     android:minHeight="24dp"
                     android:paddingHorizontal="4dp"
                     android:shadowColor="#CC000000"
                     android:shadowRadius="4"
                     android:text="00:00"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="13sp" />
+                    android:textColor="#F5F7FA"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <Space
                     android:layout_width="0dp"
@@ -649,7 +651,7 @@
                     android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/roboto"
+                    android:fontFamily="@font/plus_jakarta_sans"
                     android:fontFeatureSettings="tnum"
                     android:gravity="end"
                     android:minHeight="24dp"
@@ -657,11 +659,12 @@
                     android:shadowColor="#CC000000"
                     android:shadowRadius="4"
                     android:text="-00:00"
-                    android:textColor="#B3FFFFFF"
-                    android:textSize="13sp" />
+                    android:textColor="#B8C0CE"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Centered 3-Segment Translucent Bottom Pill Dock -->
+            <!-- Centered Dynamic-Island 3-Segment Bottom Capsule Dock -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -671,31 +674,32 @@
                 <LinearLayout
                     android:id="@+id/bottomDockCard"
                     android:layout_width="wrap_content"
-                    android:layout_height="56dp"
+                    android:layout_height="58dp"
                     android:layout_gravity="center_horizontal"
                     android:background="@drawable/bg_player_dock"
-                    android:elevation="8dp"
+                    android:elevation="10dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:translationY="-4dp">
+                    android:paddingHorizontal="6dp"
+                    android:translationY="-2dp">
 
                     <ImageView
                         android:id="@+id/btnLockScreen"
-                        android:layout_width="56dp"
+                        android:layout_width="50dp"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_player_btn_press"
                         android:clickable="true"
                         android:contentDescription="@string/cd_lock_screen"
                         android:focusable="true"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="16dp"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="17dp"
                         android:src="@drawable/ic_lock_padlock"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="#1AFFFFFF" />
+                        android:layout_height="26dp"
+                        android:background="#22FFFFFF" />
 
                     <LinearLayout
                         android:id="@+id/centerTransportGroup"
@@ -703,91 +707,87 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="14dp">
+                        android:paddingHorizontal="10dp">
 
                         <ImageView
                             android:id="@+id/btnRewind10"
-                            android:layout_width="46dp"
-                            android:layout_height="match_parent"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_player_btn_press"
                             android:clickable="true"
                             android:contentDescription="@string/cd_seek_back_10"
                             android:focusable="true"
-                            android:paddingHorizontal="11dp"
-                            android:paddingVertical="15dp"
+                            android:padding="10dp"
                             android:src="@drawable/ic_rewind_10"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
 
                         <ImageView
                             android:id="@+id/btnPrevVideo"
-                            android:layout_width="46dp"
-                            android:layout_height="match_parent"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_player_btn_press"
                             android:clickable="true"
                             android:contentDescription="@string/cd_prev_video"
                             android:focusable="true"
-                            android:paddingHorizontal="11dp"
-                            android:paddingVertical="16dp"
+                            android:padding="11dp"
                             android:src="@drawable/ic_prev"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
 
                         <ImageView
                             android:id="@+id/btnPlayPause"
-                            android:layout_width="52dp"
-                            android:layout_height="match_parent"
-                            android:background="@drawable/bg_player_btn_press"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_marginHorizontal="6dp"
+                            android:background="@drawable/bg_btn_blue"
                             android:clickable="true"
                             android:contentDescription="@string/cd_play_pause"
                             android:focusable="true"
-                            android:paddingHorizontal="11dp"
-                            android:paddingVertical="13dp"
+                            android:padding="11dp"
                             android:src="@drawable/ic_pause"
-                            android:tint="#FFFFFF" />
+                            android:tint="#090B0E" />
 
                         <ImageView
                             android:id="@+id/btnNextVideo"
-                            android:layout_width="46dp"
-                            android:layout_height="match_parent"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_player_btn_press"
                             android:clickable="true"
                             android:contentDescription="@string/cd_next_video"
                             android:focusable="true"
-                            android:paddingHorizontal="11dp"
-                            android:paddingVertical="16dp"
+                            android:padding="11dp"
                             android:src="@drawable/ic_next"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
 
                         <ImageView
                             android:id="@+id/btnForward10"
-                            android:layout_width="46dp"
-                            android:layout_height="match_parent"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:background="@drawable/bg_player_btn_press"
                             android:clickable="true"
                             android:contentDescription="@string/cd_seek_forward_10"
                             android:focusable="true"
-                            android:paddingHorizontal="11dp"
-                            android:paddingVertical="15dp"
+                            android:padding="10dp"
                             android:src="@drawable/ic_forward_10"
-                            android:tint="#FFFFFF" />
+                            android:tint="#F5F7FA" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="#1AFFFFFF" />
+                        android:layout_height="26dp"
+                        android:background="#22FFFFFF" />
 
                     <ImageView
                         android:id="@+id/btnFullscreen"
-                        android:layout_width="56dp"
+                        android:layout_width="50dp"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_player_btn_press"
                         android:clickable="true"
                         android:contentDescription="@string/cd_fit_screen"
                         android:focusable="true"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="16dp"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="17dp"
                         android:src="@drawable/ic_aspect_fit"
-                        android:tint="#FFFFFF" />
+                        android:tint="#F5F7FA" />
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>
@@ -797,13 +797,13 @@
     <LinearLayout
         android:id="@+id/btnStartOver"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
+        android:layout_height="38dp"
         android:layout_alignParentStart="true"
         android:layout_alignParentBottom="true"
         android:layout_marginStart="16dp"
         android:layout_marginBottom="24dp"
         android:background="@drawable/bg_start_over_pill"
-        android:elevation="9dp"
+        android:elevation="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone">
@@ -824,15 +824,15 @@
                 android:layout_height="14dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_refresh"
-                android:tint="#4A89F3" />
+                android:tint="#B7F34D" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:fontFamily="@font/roboto"
+                android:fontFamily="@font/outfit"
                 android:text="Start over"
-                android:textColor="#FFFFFF"
+                android:textColor="#F5F7FA"
                 android:textSize="12.5sp"
                 android:textStyle="bold" />
 
@@ -841,46 +841,46 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:fontFamily="@font/roboto"
+                android:fontFamily="@font/plus_jakarta_sans"
                 android:fontFeatureSettings="tnum"
-                android:textColor="#8CFFFFFF"
+                android:textColor="#9AA3B5"
                 android:textSize="11sp" />
         </LinearLayout>
 
         <View
             android:layout_width="1dp"
             android:layout_height="match_parent"
-            android:background="#1AFFFFFF" />
+            android:background="#22FFFFFF" />
 
         <ImageView
             android:id="@+id/btnResumeSettings"
-            android:layout_width="34dp"
+            android:layout_width="36dp"
             android:layout_height="match_parent"
             android:background="@drawable/bg_player_btn_press"
             android:clickable="true"
             android:contentDescription="Resume settings"
             android:focusable="true"
-            android:paddingHorizontal="9dp"
-            android:paddingVertical="10dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="11dp"
             android:src="@drawable/ic_sliders"
-            android:tint="#FFFFFF" />
+            android:tint="#F5F7FA" />
 
         <View
             android:layout_width="1dp"
             android:layout_height="match_parent"
-            android:background="#1AFFFFFF" />
+            android:background="#22FFFFFF" />
 
         <ImageView
             android:id="@+id/btnDismissStartOver"
-            android:layout_width="34dp"
+            android:layout_width="36dp"
             android:layout_height="match_parent"
             android:background="@drawable/bg_player_btn_press"
             android:clickable="true"
             android:contentDescription="Dismiss Start over"
             android:focusable="true"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="11dp"
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="12dp"
             android:src="@drawable/ic_close_x"
-            android:tint="#8CFFFFFF" />
+            android:tint="#9AA3B5" />
     </LinearLayout>
 </RelativeLayout>

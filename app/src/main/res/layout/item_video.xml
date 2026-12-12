@@ -4,20 +4,22 @@
     android:id="@+id/videoRowRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="0dp"
-    android:background="@drawable/bg_row_ripple_gray"
+    android:layout_marginHorizontal="14dp"
+    android:layout_marginVertical="5dp"
+    android:background="@drawable/bg_bento_card"
+    android:foreground="@drawable/bg_row_ripple_gray"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="7dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="7dp">
+    android:paddingStart="10dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="10dp">
 
     <RelativeLayout
         android:id="@+id/thumbContainer"
-        android:layout_width="132dp"
+        android:layout_width="128dp"
         android:layout_height="74dp"
-        android:background="#1A1E27"
+        android:background="#181B22"
         android:clipToOutline="true">
 
         <ImageView
@@ -40,10 +42,11 @@
             android:id="@+id/tvBadgeNew"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="4dp"
+            android:layout_margin="5dp"
             android:background="@drawable/bg_badge_new"
-            android:paddingHorizontal="5dp"
-            android:paddingVertical="1dp"
+            android:fontFamily="@font/outfit"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1.5dp"
             android:text="NEW"
             android:textColor="#FFFFFF"
             android:textSize="8sp"
@@ -59,12 +62,13 @@
             android:layout_marginStart="6dp"
             android:layout_marginBottom="6dp"
             android:background="@drawable/bg_video_date_pill"
-            android:fontFamily="@font/roboto"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
             android:paddingHorizontal="6dp"
-            android:paddingVertical="3dp"
+            android:paddingVertical="2.5dp"
             android:textColor="#ECEEF2"
-            android:textSize="10.5sp"
+            android:textSize="9.5sp"
             android:visibility="gone" />
 
         <TextView
@@ -76,8 +80,10 @@
             android:layout_marginEnd="5dp"
             android:layout_marginBottom="6dp"
             android:background="@drawable/bg_duration_pill"
-            android:paddingHorizontal="5dp"
-            android:paddingVertical="1dp"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFeatureSettings="tnum"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="1.5dp"
             android:text="00:00"
             android:textColor="#FFFFFF"
             android:textSize="9.5sp"
@@ -87,7 +93,7 @@
         <FrameLayout
             android:id="@+id/thumbProgressTrack"
             android:layout_width="match_parent"
-            android:layout_height="2.5dp"
+            android:layout_height="3dp"
             android:layout_alignParentBottom="true"
             android:background="#33FFFFFF"
             android:visibility="gone">
@@ -96,14 +102,14 @@
                 android:id="@+id/thumbProgressFill"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:background="@color/nexa_blue" />
+                android:background="@color/nexa_lime" />
         </FrameLayout>
     </RelativeLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_marginEnd="4dp"
         android:layout_weight="1"
         android:orientation="vertical">
@@ -113,11 +119,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/roboto"
-            android:lineSpacingMultiplier="1.18"
-            android:maxLines="3"
-            android:textColor="#E4E7EC"
-            android:textSize="13.5sp" />
+            android:fontFamily="@font/outfit"
+            android:lineSpacingMultiplier="1.16"
+            android:maxLines="2"
+            android:textColor="@color/nexa_text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -130,9 +137,10 @@
                 android:id="@+id/tvVideoMeta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/roboto"
+                android:fontFamily="@font/plus_jakarta_sans"
+                android:fontFeatureSettings="tnum"
                 android:text="00:00"
-                android:textColor="@color/nexa_text_muted"
+                android:textColor="@color/nexa_text_secondary"
                 android:textSize="12sp" />
 
             <TextView
@@ -141,10 +149,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_badge_srt"
-                android:paddingHorizontal="4dp"
+                android:fontFamily="@font/outfit"
+                android:paddingHorizontal="5dp"
                 android:paddingVertical="1dp"
                 android:text="SRT"
-                android:textColor="#FFFFFF"
+                android:textColor="#32C9BD"
                 android:textSize="8sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -155,10 +164,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:background="@drawable/bg_badge_4k"
-                android:paddingHorizontal="4dp"
+                android:fontFamily="@font/outfit"
+                android:paddingHorizontal="5dp"
                 android:paddingVertical="1dp"
                 android:text="4K"
-                android:textColor="#FFFFFF"
+                android:textColor="#090B0E"
                 android:textSize="8sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -194,11 +204,11 @@
 
     <ImageView
         android:id="@+id/btnMoreVideo"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Video options"
-        android:padding="10dp"
+        android:padding="9dp"
         android:src="@drawable/ic_more"
         app:tint="@color/nexa_text_muted" />
 </LinearLayout>

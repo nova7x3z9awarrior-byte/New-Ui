@@ -7,22 +7,12 @@ import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Build;
+import android.os.ParcelFileDescriptor;
 import androidx.annotation.Nullable;
-import androidx.annotation.OptIn;
-import androidx.media3.common.AudioAttributes;
-import androidx.media3.common.C;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.PlaybackParameters;
-import androidx.media3.common.util.UnstableApi;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
-import org.videolan.libvlc.LibVLC;
-import org.videolan.libvlc.Media;
-import org.videolan.libvlc.MediaPlayer;
-import org.videolan.libvlc.interfaces.IMedia;
-import java.io.File;
+import dev.jdtech.mpv.MPVLib;
+import java.util.List;
+import java.util.Locale;
 
-@OptIn(markerClass = UnstableApi.class)
 public final class NexaPlaybackEngineHolder {
 
     public interface AttachedPlayerCallbacks {
@@ -32,9 +22,6 @@ public final class NexaPlaybackEngineHolder {
         void onServiceCloseRequested();
     }
 
-    public static final int ENGINE_EXO = 0;
-    public static final int ENGINE_VLC = 1;
-
     private static final NexaPlaybackEngineHolder INSTANCE = new NexaPlaybackEngineHolder();
 
     public static NexaPlaybackEngineHolder get() {
@@ -43,13 +30,10 @@ public final class NexaPlaybackEngineHolder {
 
     private NexaPlaybackEngineHolder() {}
 
-    public int activeEngine = ENGINE_EXO;
-    @Nullable public ExoPlayer exoPlayer;
-    @Nullable public DefaultTrackSelector exoTrackSelector;
+    @Nullable public MPVLib mpv;
+    public boolean mpvInitialized = false;
+    public boolean mpvSurfaceAttached = false;
     public final NexaAudioFxHelper audioFxHelper = new NexaAudioFxHelper();
-    @Nullable public LibVLC libVLC;
-    @Nullable public MediaPlayer vlcPlayer;
-    @Nullable public IMedia vlcCurrentMedia;
     @Nullable public MediaSession mediaSession;
     @Nullable public AudioManager.OnAudioFocusChangeListener focusListener;
     @Nullable public Object audioFocusRequestObj;
@@ -68,7 +52,7 @@ public final class NexaPlaybackEngineHolder {
 
     public int volumeBoost = 100;
     public int eqPresetIndex = 0;
-    public int activeDecoder = 0;
+    public int activeDecoder = MediaProbeHelper.DECODER_HW;
     public int repeatMode = 0;
     public int ratioMode = 0;
     public int videoRotationDeg = 0;
@@ -79,28 +63,42 @@ public final class NexaPlaybackEngineHolder {
     public long subDelayMs = 0L;
     public int subSpeedPercent = 100;
     public long totalLen = 0L;
-    public int exoVideoWidth = 0;
-    public int exoVideoHeight = 0;
-    public float exoPixelRatio = 1.0f;
+    public int videoWidth = 0;
+    public int videoHeight = 0;
+    public float pixelRatio = 1.0f;
     public boolean usingExternalSubtitle = false;
     @Nullable public String externalSubtitleName;
-    @Nullable public java.util.List<SubtitleCueParser.Cue> activeExternalCues;
+    @Nullable public List<SubtitleCueParser.Cue> activeExternalCues;
 
     @Nullable public AttachedPlayerCallbacks attachedCallbacks;
 
+    /**
+     * Resolves a local path or content:// URI into an mpv-readable media URI (fdclose:// for content URIs).
+     */
+    public static String resolveMpvMediaUri(@Nullable Context ctx, @Nullable String path) {
+        if (path == null) return "";
+        if (path.startsWith("content://") && ctx != null) {
+            try {
+                ParcelFileDescriptor pfd = ctx.getContentResolver().openFileDescriptor(Uri.parse(path), "r");
+                if (pfd != null) {
+                    int fd = pfd.detachFd();
+                    return "fdclose://" + fd;
+                }
+            } catch (Exception ignored) {}
+        }
+        return path;
+    }
+
     public boolean isSessionAliveFor(@Nullable String keyPath) {
         if (!hasActiveSession || keyPath == null || activeKeyPath == null) return false;
-        if (!keyPath.equals(activeKeyPath)) return false;
-        if (activeEngine == ENGINE_EXO) return exoPlayer != null;
-        return vlcPlayer != null;
+        return keyPath.equals(activeKeyPath) && mpv != null && mpvInitialized;
     }
 
     public boolean isPlaybackRunning() {
         try {
-            if (activeEngine == ENGINE_EXO) {
-                return exoPlayer != null && exoPlayer.isPlaying();
-            }
-            return vlcPlayer != null && vlcPlayer.isPlaying();
+            if (mpv == null || !mpvInitialized || isEnded) return false;
+            Boolean paused = mpv.getPropertyBoolean("pause");
+            return !Boolean.TRUE.equals(paused);
         } catch (Exception ignored) {
             return false;
         }
@@ -108,11 +106,11 @@ public final class NexaPlaybackEngineHolder {
 
     public long getCurrentPositionMs() {
         try {
-            if (activeEngine == ENGINE_EXO && exoPlayer != null) {
-                return Math.max(0L, exoPlayer.getCurrentPosition());
-            }
-            if (activeEngine == ENGINE_VLC && vlcPlayer != null) {
-                return Math.max(0L, vlcPlayer.getTime());
+            if (mpv != null && mpvInitialized) {
+                Double sec = mpv.getPropertyDouble("time-pos");
+                if (sec != null && sec > 0.0) {
+                    return Math.round(sec * 1000.0);
+                }
             }
         } catch (Exception ignored) {}
         return 0L;
@@ -120,12 +118,11 @@ public final class NexaPlaybackEngineHolder {
 
     public long getTotalDurationMs() {
         try {
-            if (activeEngine == ENGINE_EXO && exoPlayer != null) {
-                long d = exoPlayer.getDuration();
-                if (d > 0 && d != C.TIME_UNSET) return d;
-            } else if (activeEngine == ENGINE_VLC && vlcPlayer != null) {
-                long d = vlcPlayer.getLength();
-                if (d > 0) return d;
+            if (mpv != null && mpvInitialized) {
+                Double dur = mpv.getPropertyDouble("duration");
+                if (dur != null && dur > 0.0) {
+                    return Math.round(dur * 1000.0);
+                }
             }
         } catch (Exception ignored) {}
         return Math.max(0L, totalLen);
@@ -165,18 +162,16 @@ public final class NexaPlaybackEngineHolder {
         if (isPlaybackRunning() || !isPausedByUser) {
             isPausedByUser = true;
             try {
-                if (activeEngine == ENGINE_EXO && exoPlayer != null) exoPlayer.pause();
-                else if (vlcPlayer != null && vlcPlayer.isPlaying()) vlcPlayer.pause();
+                if (mpv != null && mpvInitialized) mpv.setPropertyBoolean("pause", true);
             } catch (Exception ignored) {}
-            if (activeEngine == ENGINE_VLC) abandonAudioFocusCompat(context);
+            abandonAudioFocusCompat(context);
             updateSessionState(PlaybackState.STATE_PAUSED);
         } else {
             isPausedByUser = false;
             isEnded = false;
             syncHeadlessAudioFocus(context, true);
             try {
-                if (activeEngine == ENGINE_EXO && exoPlayer != null) exoPlayer.play();
-                else if (vlcPlayer != null) vlcPlayer.play();
+                if (mpv != null && mpvInitialized) mpv.setPropertyBoolean("pause", false);
             } catch (Exception ignored) {}
             updateSessionState(PlaybackState.STATE_PLAYING);
         }
@@ -215,6 +210,8 @@ public final class NexaPlaybackEngineHolder {
     private void playHeadlessCurrentIndex(Context context) {
         VideoItem item = getCurrentPlaylistItem();
         if (item == null || item.path == null || item.isVaultItem) return;
+        if (mpv == null || !mpvInitialized) return;
+
         activeKeyPath = item.path;
         activePlayPath = item.path;
         activeTitle = item.title != null ? item.title : "Media";
@@ -223,6 +220,7 @@ public final class NexaPlaybackEngineHolder {
         isPausedByUser = false;
         isEnded = false;
         PlaylistHolder.lastPlayedPath = item.path;
+
         PrefsManager pm = new PrefsManager(context.getApplicationContext());
         pm.addHistory(item.path, item.title);
         pm.markWatched(item.path);
@@ -230,31 +228,17 @@ public final class NexaPlaybackEngineHolder {
 
         syncHeadlessAudioFocus(context, true);
         try {
-            if (activeEngine == ENGINE_EXO && exoPlayer != null) {
-                Uri uri = item.path.startsWith("content://") ? Uri.parse(item.path) : Uri.fromFile(new File(item.path));
-                exoPlayer.setMediaItem(new MediaItem.Builder().setUri(uri).build(), startPos);
-                exoPlayer.prepare();
-                exoPlayer.setPlaybackParameters(new PlaybackParameters(currentSpeed));
-                exoPlayer.setVolume(isMuted ? 0f : 1f);
-                exoPlayer.setPlayWhenReady(true);
-                updateSessionState(PlaybackState.STATE_PLAYING);
-            } else if (activeEngine == ENGINE_VLC && libVLC != null && vlcPlayer != null) {
-                if (vlcCurrentMedia != null) {
-                    try { vlcCurrentMedia.release(); } catch (Exception ignored) {}
-                }
-                Media m = item.path.startsWith("content://")
-                        ? new Media(libVLC, Uri.parse(item.path))
-                        : new Media(libVLC, item.path);
-                if (startPos >= 2000L && !item.path.startsWith("content://")) {
-                    m.addOption(":start-time=" + (startPos / 1000.0));
-                }
-                vlcCurrentMedia = m;
-                vlcPlayer.setMedia(m);
-                vlcPlayer.setRate(currentSpeed);
-                vlcPlayer.setVolume(isMuted ? 0 : volumeBoost);
-                vlcPlayer.play();
-                updateSessionState(PlaybackState.STATE_PLAYING);
+            String resolved = resolveMpvMediaUri(context, item.path);
+            if (startPos >= 2000L) {
+                mpv.setPropertyString("start", String.format(Locale.US, "%.3f", startPos / 1000.0));
+            } else {
+                mpv.setPropertyString("start", "none");
             }
+            mpv.setPropertyDouble("speed", currentSpeed);
+            mpv.setPropertyDouble("volume", isMuted ? 0.0 : volumeBoost);
+            mpv.command(new String[]{"loadfile", resolved, "replace"});
+            mpv.setPropertyBoolean("pause", false);
+            updateSessionState(PlaybackState.STATE_PLAYING);
         } catch (Exception ignored) {}
         NexaPlaybackService.updateIfRunning(context);
     }
@@ -262,25 +246,15 @@ public final class NexaPlaybackEngineHolder {
     private void syncHeadlessAudioFocus(@Nullable Context context, boolean playing) {
         if (context == null) return;
         boolean wantFocus = new PrefsManager(context.getApplicationContext()).isAudioFocus();
-        if (activeEngine == ENGINE_EXO) {
-            abandonAudioFocusCompat(context);
-            if (exoPlayer != null) {
-                AudioAttributes attrs = new AudioAttributes.Builder()
-                        .setUsage(C.USAGE_MEDIA)
-                        .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
-                        .build();
-                exoPlayer.setAudioAttributes(attrs, wantFocus);
-            }
-        } else if (wantFocus && playing) {
+        if (wantFocus && playing) {
             AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
             if (am == null) return;
             if (focusListener == null) {
                 focusListener = focusChange -> {
-                    if (activeEngine != ENGINE_VLC) return;
                     if (focusChange == AudioManager.AUDIOFOCUS_LOSS
                             || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                        if (vlcPlayer != null) {
-                            try { if (vlcPlayer.isPlaying()) vlcPlayer.pause(); } catch (Exception ignored) {}
+                        if (mpv != null && mpvInitialized) {
+                            try { mpv.setPropertyBoolean("pause", true); } catch (Exception ignored) {}
                         }
                         isPausedByUser = true;
                         updateSessionState(PlaybackState.STATE_PAUSED);
@@ -352,29 +326,24 @@ public final class NexaPlaybackEngineHolder {
 
     public void stopAndReleasePlayerOnly() {
         audioFxHelper.release();
-        if (exoPlayer != null) {
-            try { exoPlayer.stop(); } catch (Exception ignored) {}
-            try { exoPlayer.release(); } catch (Exception ignored) {}
-            exoPlayer = null;
-        }
-        exoTrackSelector = null;
-        if (vlcPlayer != null) {
+        if (mpv != null) {
             try {
-                vlcPlayer.setVolume(0);
-                vlcPlayer.stop();
-                if (vlcPlayer.getVLCVout().areViewsAttached()) vlcPlayer.detachViews();
-                vlcPlayer.release();
+                mpv.command(new String[]{"stop"});
             } catch (Exception ignored) {}
-            vlcPlayer = null;
+            try {
+                if (mpvSurfaceAttached) {
+                    mpv.setPropertyString("vo", "null");
+                    mpv.detachSurface();
+                    mpvSurfaceAttached = false;
+                }
+            } catch (Exception ignored) {}
+            try {
+                mpv.destroy();
+            } catch (Exception ignored) {}
+            mpv = null;
         }
-        if (vlcCurrentMedia != null) {
-            try { vlcCurrentMedia.release(); } catch (Exception ignored) {}
-            vlcCurrentMedia = null;
-        }
-        if (libVLC != null) {
-            try { libVLC.release(); } catch (Exception ignored) {}
-            libVLC = null;
-        }
+        mpvInitialized = false;
+        mpvSurfaceAttached = false;
         hasActiveSession = false;
         activePlayPath = null;
         activeKeyPath = null;

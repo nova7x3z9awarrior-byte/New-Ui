@@ -84,8 +84,8 @@ public class VaultActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        getWindow().setStatusBarColor(0xFF121318);
-        getWindow().setNavigationBarColor(0xFF121318);
+        getWindow().setStatusBarColor(0xFF08090B);
+        getWindow().setNavigationBarColor(0xFF08090B);
         setContentView(R.layout.activity_vault);
 
         vaultRoot = findViewById(R.id.vaultRoot);
@@ -119,11 +119,13 @@ public class VaultActivity extends AppCompatActivity {
 
         int accent = prefs.getAccentColor();
         btnForgotPin.setTextColor(accent);
-        fabAdd.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF5B92F6));
+        fabAdd.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
+        fabAdd.setImageTintList(android.content.res.ColorStateList.valueOf(0xFF090B0E));
         GradientDrawable btnBg = new GradientDrawable();
         btnBg.setColor(accent);
         btnBg.setCornerRadius(UiHelper.dp(this, 24));
         btnConfirmEncrypt.setBackground(btnBg);
+        btnConfirmEncrypt.setTextColor(0xFF090B0E);
 
         findViewById(R.id.btnVaultBack).setOnClickListener(v -> onBackPressed());
         btnVaultInfo.setOnClickListener(v -> {
@@ -326,10 +328,10 @@ public class VaultActivity extends AppCompatActivity {
         pinHandler.removeCallbacks(cursorBlinkRunnable);
         pinHandler.removeCallbacks(maskDigitRunnable);
         hideNativeKeyboard();
-        getWindow().setStatusBarColor(0xFF101318);
-        getWindow().setNavigationBarColor(0xFF101318);
-        if (vaultRoot != null) vaultRoot.setBackgroundColor(0xFF101318);
-        if (vaultTopBar != null) vaultTopBar.setBackgroundColor(0xFF101318);
+        getWindow().setStatusBarColor(0xFF08090B);
+        getWindow().setNavigationBarColor(0xFF08090B);
+        if (vaultRoot != null) vaultRoot.setBackgroundColor(0xFF08090B);
+        if (vaultTopBar != null) vaultTopBar.setBackgroundColor(0xFF08090B);
         tvVaultTitle.setVisibility(View.VISIBLE);
         btnVaultInfo.setVisibility(View.VISIBLE);
         pinArea.setVisibility(View.GONE);

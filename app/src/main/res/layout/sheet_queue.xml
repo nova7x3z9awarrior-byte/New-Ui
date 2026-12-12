@@ -4,20 +4,20 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sheet_dark"
     android:orientation="vertical"
-    android:paddingHorizontal="14dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="12dp">
+    android:paddingHorizontal="18dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="16dp">
 
     <View
-        android:layout_width="34dp"
-        android:layout_height="3.5dp"
+        android:layout_width="36dp"
+        android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:background="@color/nexa_border" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:layout_marginTop="4dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -26,38 +26,42 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFamily="@font/outfit"
             android:text="Playing Queue"
             android:textColor="@color/nexa_text_primary"
-            android:textSize="15.5sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/btnQueueShuffle"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Shuffle Queue"
             android:padding="7dp"
-            android:src="@drawable/ic_shuffle" />
+            android:src="@drawable/ic_shuffle"
+            android:tint="@color/nexa_text_primary" />
 
         <ImageView
             android:id="@+id/btnQueueLoop"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_marginStart="2dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Loop Mode"
             android:padding="7dp"
-            android:src="@drawable/ic_repeat" />
+            android:src="@drawable/ic_repeat"
+            android:tint="@color/nexa_text_primary" />
 
         <TextView
             android:id="@+id/btnQueueClear"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_marginStart="4dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/bg_chip_pill"
+            android:fontFamily="@font/plus_jakarta_sans"
             android:gravity="center"
-            android:paddingHorizontal="9dp"
+            android:paddingHorizontal="11dp"
             android:text="Clear"
             android:textColor="@color/nexa_text_secondary"
             android:textSize="11.5sp"
@@ -68,7 +72,7 @@
         android:id="@+id/queueScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:scrollbars="none">
 
         <LinearLayout

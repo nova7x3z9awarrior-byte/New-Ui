@@ -26,8 +26,10 @@ import java.util.Locale;
 
 final class PlayerOverlayHelper {
 
-    private static final int ACCENT_BLUE = 0xFF4A89F3;
-    private static final int SHEET_BG_DARK = 0xFF222326;
+    private static final int ACCENT_LIME = 0xFFB7F34D;
+    private static final int ACCENT_LIME_SOFT = 0xFF1D2912;
+    private static final int SHEET_BG_DARK = 0xFF121419;
+    private static final int INK_ON_LIME = 0xFF090B0E;
     private static WeakReference<BottomSheetDialog> activeSheetRef = new WeakReference<>(null);
 
     interface Host extends PlayerDialogsHelper.Host {
@@ -123,10 +125,10 @@ final class PlayerOverlayHelper {
 
         View handle = new View(act);
         GradientDrawable handleBg = new GradientDrawable();
-        handleBg.setColor(0x73FFFFFF);
+        handleBg.setColor(0xFF242934);
         handleBg.setCornerRadius(UiHelper.dp(act, 4));
         handle.setBackground(handleBg);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(UiHelper.dp(act, 36), UiHelper.dp(act, 4));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(UiHelper.dp(act, 40), UiHelper.dp(act, 4));
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         hlp.bottomMargin = UiHelper.dp(act, 14);
         root.addView(handle, hlp);
@@ -136,9 +138,9 @@ final class PlayerOverlayHelper {
     private static TextView createSheetTitle(PlayerActivity act, String title) {
         TextView tv = new TextView(act);
         tv.setText(title);
-        tv.setTextColor(0x99FFFFFF);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
-        tv.setTypeface(Typeface.DEFAULT);
+        tv.setTextColor(0xFFF5F7FA);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
         return tv;
     }
 
@@ -470,7 +472,7 @@ final class PlayerOverlayHelper {
 
         Runnable syncRepeatIcon = () -> {
             int rm = host.getRepeatMode();
-            btnRepeat.setImageTintList(ColorStateList.valueOf(rm > 0 ? ACCENT_BLUE : Color.WHITE));
+            btnRepeat.setImageTintList(ColorStateList.valueOf(rm > 0 ? ACCENT_LIME : Color.WHITE));
             btnRepeat.setAlpha(rm > 0 ? 1f : 0.85f);
         };
         syncRepeatIcon.run();
@@ -494,7 +496,7 @@ final class PlayerOverlayHelper {
                 GradientDrawable border = new GradientDrawable();
                 border.setColor(0xFF15181F);
                 border.setCornerRadius(thumbRadius);
-                border.setStroke(UiHelper.dp(act, 1), isActive ? ACCENT_BLUE : 0x1AFFFFFF);
+                border.setStroke(UiHelper.dp(act, 1), isActive ? ACCENT_LIME : 0x1AFFFFFF);
                 thumbBox.setBackground(border);
                 thumbBox.setOutlineProvider(new ViewOutlineProvider() {
                     @Override public void getOutline(View view, Outline outline) {
@@ -518,7 +520,7 @@ final class PlayerOverlayHelper {
 
                 TextView tvName = new TextView(act);
                 tvName.setText(item.title != null ? item.title : "Video");
-                tvName.setTextColor(isActive ? ACCENT_BLUE : 0xE6FFFFFF);
+                tvName.setTextColor(isActive ? ACCENT_LIME : 0xE6FFFFFF);
                 tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
                 tvName.setMaxLines(2);
                 tvName.setEllipsize(TextUtils.TruncateAt.END);
@@ -527,7 +529,7 @@ final class PlayerOverlayHelper {
 
                 TextView tvDur = new TextView(act);
                 tvDur.setText(item.duration > 0 ? host.formatTime(item.duration) : "00:00");
-                tvDur.setTextColor(isActive ? ACCENT_BLUE : 0x8CFFFFFF);
+                tvDur.setTextColor(isActive ? ACCENT_LIME : 0x8CFFFFFF);
                 tvDur.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                 tvDur.setFontFeatureSettings("tnum");
                 tvDur.setPadding(0, UiHelper.dp(act, 3), 0, 0);
@@ -551,7 +553,7 @@ final class PlayerOverlayHelper {
         });
         btnShuffle.setOnClickListener(v -> {
             host.onShuffleQueueClicked();
-            btnShuffle.setImageTintList(ColorStateList.valueOf(ACCENT_BLUE));
+            btnShuffle.setImageTintList(ColorStateList.valueOf(ACCENT_LIME));
             rebuildQueue[0].run();
         });
 
@@ -726,10 +728,10 @@ final class PlayerOverlayHelper {
         final boolean[] fileOnly = {false};
 
         String[] names = {
-                "Auto (Recommended)",
-                "HW (Hardware MediaCodec)",
-                "HW+ (Enhanced Surface)",
-                "SW (Software Decoding)"
+                "Auto (libmpv Recommended)",
+                "HW (MediaCodec Direct)",
+                "HW+ (MediaCodec Copy)",
+                "SW (FFmpeg Software)"
         };
         for (int i = 0; i < names.length; i++) {
             final int m = i;
@@ -743,18 +745,18 @@ final class PlayerOverlayHelper {
 
         CheckBox cbFileOnly = new CheckBox(act);
         cbFileOnly.setChecked(false);
-        cbFileOnly.setButtonTintList(ColorStateList.valueOf(ACCENT_BLUE));
+        cbFileOnly.setButtonTintList(ColorStateList.valueOf(ACCENT_LIME));
         cbFileOnly.setText("Apply to this file only");
-        cbFileOnly.setTextColor(0xE6FFFFFF);
+        cbFileOnly.setTextColor(0xFFF5F7FA);
         cbFileOnly.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         cbFileOnly.setOnCheckedChangeListener((b, chk) -> fileOnly[0] = chk);
         root.addView(cbFileOnly);
 
         CheckBox cbSwAudio = new CheckBox(act);
         cbSwAudio.setChecked(prefs.isSwAudioDecoder());
-        cbSwAudio.setButtonTintList(ColorStateList.valueOf(ACCENT_BLUE));
+        cbSwAudio.setButtonTintList(ColorStateList.valueOf(ACCENT_LIME));
         cbSwAudio.setText("Use SW audio decoder");
-        cbSwAudio.setTextColor(0xE6FFFFFF);
+        cbSwAudio.setTextColor(0xFFF5F7FA);
         cbSwAudio.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         cbSwAudio.setOnCheckedChangeListener((b, chk) -> {
             bs.dismiss();
@@ -780,14 +782,14 @@ final class PlayerOverlayHelper {
         int sz = UiHelper.dp(act, 20);
         GradientDrawable outer = new GradientDrawable();
         outer.setShape(GradientDrawable.OVAL);
-        outer.setStroke(UiHelper.dp(act, 2), selected ? ACCENT_BLUE : 0x8CFFFFFF);
+        outer.setStroke(UiHelper.dp(act, 2), selected ? ACCENT_LIME : 0x8CFFFFFF);
         ring.setBackground(outer);
 
         if (selected) {
             View dot = new View(act);
             GradientDrawable inner = new GradientDrawable();
             inner.setShape(GradientDrawable.OVAL);
-            inner.setColor(ACCENT_BLUE);
+            inner.setColor(ACCENT_LIME);
             dot.setBackground(inner);
             int dSz = UiHelper.dp(act, 10);
             ring.addView(dot, new FrameLayout.LayoutParams(dSz, dSz, Gravity.CENTER));
@@ -799,7 +801,7 @@ final class PlayerOverlayHelper {
 
         TextView tv = new TextView(act);
         tv.setText(label);
-        tv.setTextColor(0xF2FFFFFF);
+        tv.setTextColor(selected ? ACCENT_LIME : 0xF2F5F7FA);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
         tv.setMaxLines(2);
         tv.setEllipsize(TextUtils.TruncateAt.END);
@@ -823,7 +825,7 @@ final class PlayerOverlayHelper {
 
         TextView tvLbl = new TextView(act);
         tvLbl.setText(label);
-        tvLbl.setTextColor(0xE6FFFFFF);
+        tvLbl.setTextColor(0xF5F7FA | 0xE6000000);
         tvLbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         row.addView(tvLbl, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -841,15 +843,15 @@ final class PlayerOverlayHelper {
     private static TextView makeWhiteCircleBtn(PlayerActivity act, String sym, View.OnClickListener click) {
         TextView tv = new TextView(act);
         tv.setText(sym);
-        tv.setTextColor(SHEET_BG_DARK);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+        tv.setTextColor(INK_ON_LIME);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setGravity(Gravity.CENTER);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Color.WHITE);
+        bg.setColor(ACCENT_LIME);
         tv.setBackground(bg);
-        int sz = UiHelper.dp(act, 24);
+        int sz = UiHelper.dp(act, 26);
         tv.setLayoutParams(new LinearLayout.LayoutParams(sz, sz));
         tv.setOnClickListener(click);
         return tv;
@@ -858,7 +860,7 @@ final class PlayerOverlayHelper {
     private static TextView makeStepperValueView(PlayerActivity act, String initText) {
         TextView tv = new TextView(act);
         tv.setText(initText);
-        tv.setTextColor(0xE6FFFFFF);
+        tv.setTextColor(0xFFF5F7FA);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         tv.setFontFeatureSettings("tnum");
         tv.setGravity(Gravity.CENTER);
@@ -869,7 +871,7 @@ final class PlayerOverlayHelper {
 
     private static View makeSubtleDivider(PlayerActivity act) {
         View v = new View(act);
-        v.setBackgroundColor(0x1AFFFFFF);
+        v.setBackgroundColor(0xFF242934);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, UiHelper.dp(act, 1));
         lp.setMargins(0, UiHelper.dp(act, 14), 0, UiHelper.dp(act, 10));
         v.setLayoutParams(lp);
@@ -879,7 +881,7 @@ final class PlayerOverlayHelper {
     private static TextView makeFooterActionLink(PlayerActivity act, String text, View.OnClickListener click) {
         TextView tv = new TextView(act);
         tv.setText(text);
-        tv.setTextColor(ACCENT_BLUE);
+        tv.setTextColor(ACCENT_LIME);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setPadding(0, UiHelper.dp(act, 6), 0, UiHelper.dp(act, 4));
@@ -903,13 +905,13 @@ final class PlayerOverlayHelper {
         int sz = UiHelper.dp(act, 48);
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(active ? 0x334A89F3 : 0xFF2D3036);
-        bg.setStroke(UiHelper.dp(act, 1), active ? ACCENT_BLUE : 0x18FFFFFF);
+        bg.setColor(active ? ACCENT_LIME_SOFT : 0xFF181B22);
+        bg.setStroke(UiHelper.dp(act, 1), active ? ACCENT_LIME : 0xFF242934);
         circle.setBackground(bg);
 
         ImageView iv = new ImageView(act);
         iv.setImageResource(iconRes);
-        iv.setImageTintList(ColorStateList.valueOf(active ? ACCENT_BLUE : Color.WHITE));
+        iv.setImageTintList(ColorStateList.valueOf(active ? ACCENT_LIME : 0xFFF5F7FA));
         int pad = UiHelper.dp(act, 13);
         iv.setPadding(pad, pad, pad, pad);
         iv.setContentDescription(label.replace('\n', ' '));
@@ -921,7 +923,7 @@ final class PlayerOverlayHelper {
 
         TextView tv = new TextView(act);
         tv.setText(label);
-        tv.setTextColor(active ? ACCENT_BLUE : 0xD9FFFFFF);
+        tv.setTextColor(active ? ACCENT_LIME : 0xD9F5F7FA);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         tv.setGravity(Gravity.CENTER);
         tv.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);

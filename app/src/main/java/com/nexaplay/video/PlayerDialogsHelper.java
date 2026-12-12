@@ -23,7 +23,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import org.videolan.libvlc.MediaPlayer;
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -138,9 +137,9 @@ final class PlayerDialogsHelper {
             row.setPadding(UiHelper.dp(act, 14), UiHelper.dp(act, 10), UiHelper.dp(act, 14), UiHelper.dp(act, 10));
             if (selected) {
                 GradientDrawable selBg = new GradientDrawable();
-                selBg.setColor(0xFF1D2B49);
+                selBg.setColor(0xFF1D2912);
                 selBg.setStroke(UiHelper.dp(act, 1), accent);
-                selBg.setCornerRadius(UiHelper.dp(act, 10));
+                selBg.setCornerRadius(UiHelper.dp(act, 12));
                 row.setBackground(selBg);
             } else {
                 row.setBackgroundResource(android.R.drawable.list_selector_background);
@@ -280,14 +279,14 @@ final class PlayerDialogsHelper {
                 TextView btn = presetButtons.get(i);
                 if (active) {
                     GradientDrawable gd = new GradientDrawable();
-                    gd.setColor(0xFF1E2942);
+                    gd.setColor(0xFF1D2912);
                     gd.setStroke(UiHelper.dp(act, 1.5f), accent);
-                    gd.setCornerRadius(UiHelper.dp(act, 10));
+                    gd.setCornerRadius(UiHelper.dp(act, 12));
                     btn.setBackground(gd);
-                    btn.setTextColor(0xFF65A3FF);
+                    btn.setTextColor(accent);
                 } else {
                     btn.setBackgroundResource(R.drawable.bg_card_dark);
-                    btn.setTextColor(0xFFF1F3F7);
+                    btn.setTextColor(0xFFF5F7FA);
                 }
             }
         };
@@ -362,14 +361,14 @@ final class PlayerDialogsHelper {
 
         int accent = prefs.getAccentColor();
         int accentSoft = prefs.getAccentSoftColor();
-        int bandCount = Math.max(10, MediaPlayer.Equalizer.getBandCount());
+        int bandCount = EqPresetHelper.getBandCount();
         float[] curAmps = prefs.getEqBandAmps(bandCount);
         final float[] curPreAmp = {prefs.getEqPreAmp()};
         final int[] curPreset = {prefs.getEqPresetIndex()};
-        if (curPreset[0] > 0 && curPreset[0] <= MediaPlayer.Equalizer.getPresetCount()) {
-            MediaPlayer.Equalizer peq = MediaPlayer.Equalizer.createFromPreset(curPreset[0] - 1);
-            curPreAmp[0] = peq.getPreAmp();
-            for (int i = 0; i < bandCount; i++) curAmps[i] = peq.getAmp(i);
+        if (curPreset[0] > 0 && curPreset[0] <= EqPresetHelper.getPresetCount()) {
+            EqPresetHelper.Preset peq = EqPresetHelper.getPreset(curPreset[0] - 1);
+            curPreAmp[0] = peq.preAmpDb;
+            for (int i = 0; i < bandCount && i < peq.bands.length; i++) curAmps[i] = peq.bands[i];
         }
 
         Switch swEnabled = root.findViewById(R.id.swEqEnabled);
@@ -420,7 +419,7 @@ final class PlayerDialogsHelper {
 
         for (int i = 0; i < bandCount; i++) {
             final int bandIdx = i;
-            float hz = MediaPlayer.Equalizer.getBandFrequency(i);
+            float hz = EqPresetHelper.getBandFrequency(i);
             String label = hz >= 1000f
                     ? String.format(Locale.US, "%.1fk", hz / 1000f).replace(".0k", "k")
                     : String.format(Locale.US, "%.0fHz", hz);
@@ -493,11 +492,11 @@ final class PlayerDialogsHelper {
         });
 
         root.findViewById(R.id.btnEqPresets).setOnClickListener(v -> {
-            int c = MediaPlayer.Equalizer.getPresetCount();
+            int c = EqPresetHelper.getPresetCount();
             ArrayList<String> customNames = prefs.getEqCustomPresetNames();
             ArrayList<String> labels = new ArrayList<>();
             labels.add("Off (Flat)");
-            for (int i = 0; i < c; i++) labels.add(MediaPlayer.Equalizer.getPresetName(i));
+            for (int i = 0; i < c; i++) labels.add(EqPresetHelper.getPresetName(i));
             for (String cn : customNames) labels.add("★ " + cn);
 
             AlertDialog presetDlg = UiHelper.showDialog(UiHelper.dialogBuilder(act)
@@ -513,9 +512,9 @@ final class PlayerDialogsHelper {
                             host.showHud("EQ: Flat");
                         } else if (w <= c) {
                             curPreset[0] = w;
-                            MediaPlayer.Equalizer eq = MediaPlayer.Equalizer.createFromPreset(w - 1);
-                            curPreAmp[0] = eq.getPreAmp();
-                            for (int i = 0; i < bandCount; i++) curAmps[i] = eq.getAmp(i);
+                            EqPresetHelper.Preset eq = EqPresetHelper.getPreset(w - 1);
+                            curPreAmp[0] = eq.preAmpDb;
+                            for (int i = 0; i < bandCount && i < eq.bands.length; i++) curAmps[i] = eq.bands[i];
                             swEnabled.setChecked(true);
                             syncSliders.run();
                             prefs.setEqPresetIndex(w);
@@ -569,7 +568,7 @@ final class PlayerDialogsHelper {
 
         TextView tvVal = new TextView(act);
         tvVal.setText(String.format(Locale.US, "%+.0fdB", initDb));
-        tvVal.setTextColor(0xFF65A3FF);
+        tvVal.setTextColor(accent);
         tvVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         tvVal.setTypeface(Typeface.DEFAULT_BOLD);
         tvVal.setGravity(Gravity.END);
@@ -603,8 +602,8 @@ final class PlayerDialogsHelper {
         body.setOrientation(LinearLayout.VERTICAL);
 
         TextView notice = new TextView(act);
-        notice.setText("Rotation works instantaneously in HW mode. Non-default color/deinterlace filters switch to Software processing on apply.");
-        notice.setTextColor(0xFF8E94A3);
+        notice.setText("Brightness, Contrast, Saturation, Gamma, Hue, Deinterlace & Rotation apply live in libmpv hardware GPU mode.");
+        notice.setTextColor(0xFF9AA3B5);
         notice.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
         notice.setPadding(UiHelper.dp(act, 4), 0, UiHelper.dp(act, 4), UiHelper.dp(act, 8));
         body.addView(notice);
@@ -709,7 +708,7 @@ final class PlayerDialogsHelper {
 
         TextView tvV = new TextView(act);
         tvV.setText(scale == 1f ? String.format(Locale.US, "%.0f°", cur) : String.format(Locale.US, "%.2f", cur));
-        tvV.setTextColor(0xFF65A3FF);
+        tvV.setTextColor(accent);
         tvV.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         tvV.setGravity(Gravity.END);
         row.addView(tvV, new LinearLayout.LayoutParams(UiHelper.dp(act, 44), ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -769,7 +768,7 @@ final class PlayerDialogsHelper {
         sizeSliderRow.addView(sbSize, new LinearLayout.LayoutParams(0, UiHelper.dp(act, 36), 1f));
         TextView tvSizeVal = new TextView(act);
         tvSizeVal.setText(prefs.getSubSize() + "sp");
-        tvSizeVal.setTextColor(0xFF65A3FF);
+        tvSizeVal.setTextColor(accent);
         tvSizeVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         tvSizeVal.setTypeface(Typeface.DEFAULT_BOLD);
         tvSizeVal.setGravity(Gravity.END);
@@ -787,6 +786,7 @@ final class PlayerDialogsHelper {
             tvSizeVal.setText(curSp + "sp");
             for (int i = 0; i < quickSp.length; i++) {
                 boolean active = quickSp[i] == curSp;
+                quickChips[i].setTextColor(active ? 0xFF090B0E : 0xFFF5F7FA);
                 if (active) {
                     GradientDrawable gd = new GradientDrawable();
                     gd.setColor(accent);
@@ -933,7 +933,7 @@ final class PlayerDialogsHelper {
         String[] actNames = {"Pause Playback & Keep Player Open", "Pause & Close Player"};
         TextView actionRow = new TextView(act);
         actionRow.setText("When timer expires: " + actNames[prefs.getSleepTimerAction()]);
-        actionRow.setTextColor(0xFF65A3FF);
+        actionRow.setTextColor(accent);
         actionRow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
         actionRow.setTypeface(Typeface.DEFAULT_BOLD);
         actionRow.setPadding(UiHelper.dp(act, 4), UiHelper.dp(act, 4), UiHelper.dp(act, 4), UiHelper.dp(act, 8));
@@ -1021,15 +1021,15 @@ final class PlayerDialogsHelper {
         root.setPadding(UiHelper.dp(act, 14), UiHelper.dp(act, 10), UiHelper.dp(act, 14), UiHelper.dp(act, 12));
 
         View handle = new View(act);
-        handle.setBackgroundColor(0xFF2A2E3B);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(UiHelper.dp(act, 34), UiHelper.dp(act, 3.5f));
+        handle.setBackgroundColor(0xFF242934);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(UiHelper.dp(act, 36), UiHelper.dp(act, 4));
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(handle, hlp);
 
         TextView tvTitle = new TextView(act);
         tvTitle.setText(title);
-        tvTitle.setTextColor(0xFFF1F3F7);
-        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
+        tvTitle.setTextColor(0xFFF5F7FA);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
         tvTitle.setPadding(0, UiHelper.dp(act, 8), 0, UiHelper.dp(act, 6));
         root.addView(tvTitle);
@@ -1039,7 +1039,7 @@ final class PlayerDialogsHelper {
     private static TextView makeChip(PlayerActivity act, String text, boolean active, int accent) {
         TextView tv = new TextView(act);
         tv.setText(text);
-        tv.setTextColor(0xFFF1F3F7);
+        tv.setTextColor(active ? 0xFF090B0E : 0xFFF5F7FA);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setGravity(Gravity.CENTER);
@@ -1106,7 +1106,7 @@ final class PlayerDialogsHelper {
             c.setOnClickListener(v -> {
                 for (int j = 0; j < chips.length; j++) {
                     boolean active = j == idx;
-                    chips[j].setTextColor(0xFFF1F3F7);
+                    chips[j].setTextColor(active ? 0xFF090B0E : 0xFFF5F7FA);
                     if (active) {
                         GradientDrawable gd = new GradientDrawable();
                         gd.setColor(accent);

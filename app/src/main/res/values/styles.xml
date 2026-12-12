@@ -12,9 +12,9 @@
         <item name="colorOnSurface">@color/nexa_text_primary</item>
         <item name="android:windowBackground">@color/nexa_bg</item>
         <item name="android:statusBarColor">@color/nexa_bg</item>
-        <item name="android:navigationBarColor">@color/nexa_bar</item>
-        <item name="android:fontFamily">@font/roboto</item>
-        <item name="fontFamily">@font/roboto</item>
+        <item name="android:navigationBarColor">@color/nexa_bg</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textColorPrimary">@color/nexa_text_primary</item>
         <item name="android:textColorSecondary">@color/nexa_text_secondary</item>
         <item name="android:popupMenuStyle">@style/NexaPopupMenu</item>
@@ -44,8 +44,8 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:fontFamily">@font/roboto</item>
-        <item name="fontFamily">@font/roboto</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:textColorPrimary">@color/nexa_text_primary</item>
         <item name="android:textColorSecondary">@color/nexa_text_secondary</item>
         <item name="alertDialogTheme">@style/NexaDialogTheme</item>
@@ -75,8 +75,9 @@
     </style>
 
     <style name="NexaDialogBtn" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">@color/nexa_blue_light</item>
+        <item name="android:textColor">@color/nexa_lime</item>
         <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">@font/outfit</item>
     </style>
 
     <style name="NexaDialogBtnMuted" parent="Widget.MaterialComponents.Button.TextButton.Dialog">

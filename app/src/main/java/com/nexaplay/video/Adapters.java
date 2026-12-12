@@ -71,6 +71,13 @@ class FolderAdapter extends RecyclerView.Adapter<FolderAdapter.VH> {
         return new VH(LayoutInflater.from(p.getContext()).inflate(layout, p, false));
     }
 
+    private static final int[] FOLDER_CARD_COLORS = {
+            0xFFD4F35E,
+            0xFF9EF86A,
+            0xFFFF6B4A,
+            0xFF32C9BD
+    };
+
     @Override public void onBindViewHolder(@NonNull VH h, int pos) {
         FolderItem f = items.get(pos);
         h.tvName.setText(f.name);
@@ -97,25 +104,15 @@ class FolderAdapter extends RecyclerView.Adapter<FolderAdapter.VH> {
             }
         }
 
-        if (h.ivFolderIcon != null) {
-            if (f.isSafFolder) {
-                h.ivFolderIcon.setImageTintList(ColorStateList.valueOf(accentColor));
-            } else {
-                h.ivFolderIcon.setImageTintList(ColorStateList.valueOf(0xFF636870));
-            }
-        }
-
-        if (newCount > 0) {
-            h.tvNewCount.setText(newCount > 99 ? "99+" : String.valueOf(newCount));
-            h.tvNewCount.setVisibility(View.VISIBLE);
-            h.tvName.setTextColor(accentColor);
-        } else {
-            h.tvNewCount.setVisibility(View.GONE);
-            h.tvName.setTextColor(0xFFF1F3F4);
-        }
+        int paletteIdx = Math.abs((f.name != null ? f.name.hashCode() : pos)) % FOLDER_CARD_COLORS.length;
+        int cardTone = f.isSafFolder ? accentColor : FOLDER_CARD_COLORS[paletteIdx];
 
         boolean selectionMode = selectedFolderNames != null && !selectedFolderNames.isEmpty();
         boolean isSelected = selectedFolderNames != null && f.name != null && selectedFolderNames.contains(f.name);
+
+        if (h.ivFolderIcon != null) {
+            h.ivFolderIcon.setImageTintList(ColorStateList.valueOf(cardTone));
+        }
 
         if (h.ivSelectCheck != null) {
             if (selectionMode) {
@@ -127,16 +124,37 @@ class FolderAdapter extends RecyclerView.Adapter<FolderAdapter.VH> {
         }
         h.btnMore.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
 
-        if (h.root != null) {
+        if (isGrid) {
             if (isSelected) {
-                if (isGrid) h.root.setBackgroundResource(R.drawable.bg_card_selected_gray);
-                else h.root.setBackgroundColor(0x1CE6E8EE);
-            } else if (isGrid) {
-                h.root.setBackgroundResource(R.drawable.bg_card_dark);
-            } else if (selectableBgResId != 0) {
-                h.root.setBackgroundResource(selectableBgResId);
+                h.root.setBackground(new FolderTabDrawable(0xFF1A2414, accentColor, 2f));
+                h.tvName.setTextColor(0xFFF4F6FA);
+                h.tvCount.setTextColor(accentColor);
+                h.btnMore.setImageTintList(ColorStateList.valueOf(0xFFF4F6FA));
             } else {
-                h.root.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+                h.root.setBackground(new FolderTabDrawable(cardTone, 0x00000000, 0f));
+                h.tvName.setTextColor(0xFF090B0E);
+                h.tvCount.setTextColor(0xFF20252E);
+                h.btnMore.setImageTintList(ColorStateList.valueOf(0xFF090B0E));
+            }
+            if (newCount > 0) {
+                h.tvNewCount.setText(newCount > 99 ? "99+" : String.valueOf(newCount));
+                h.tvNewCount.setVisibility(View.VISIBLE);
+            } else {
+                h.tvNewCount.setVisibility(View.GONE);
+            }
+        } else {
+            if (newCount > 0) {
+                h.tvNewCount.setText(newCount > 99 ? "99+" : String.valueOf(newCount));
+                h.tvNewCount.setVisibility(View.VISIBLE);
+                h.tvName.setTextColor(accentColor);
+            } else {
+                h.tvNewCount.setVisibility(View.GONE);
+                h.tvName.setTextColor(0xFFF4F6FA);
+            }
+            h.tvCount.setTextColor(0xFF939AA8);
+            h.btnMore.setImageTintList(ColorStateList.valueOf(0xFF848C9B));
+            if (h.root != null) {
+                h.root.setBackgroundResource(isSelected ? R.drawable.bg_card_selected_gray : R.drawable.bg_bento_card);
             }
         }
 
@@ -368,14 +386,9 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
             }
         }
         if (isSelected) {
-            if (isGrid) h.root.setBackgroundResource(R.drawable.bg_card_selected_gray);
-            else h.root.setBackgroundColor(0x1CE6E8EE);
-        } else if (isGrid) {
-            h.root.setBackgroundResource(R.drawable.bg_card_dark);
-        } else if (selectableBgResId != 0) {
-            h.root.setBackgroundResource(selectableBgResId);
+            h.root.setBackgroundResource(R.drawable.bg_card_selected_gray);
         } else {
-            h.root.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+            h.root.setBackgroundResource(isGrid ? R.drawable.bg_card_dark : R.drawable.bg_bento_card);
         }
         h.btnMore.setVisibility(selectionMode ? View.GONE : View.VISIBLE);
         loadThumbnail(h.itemView.getContext(), item, h.ivThumb);
@@ -415,7 +428,7 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
             root = v.findViewById(R.id.videoRowRoot);
             thumbContainer = v.findViewById(R.id.thumbContainer);
             if (thumbContainer != null) {
-                final float radius = 8f * v.getResources().getDisplayMetrics().density;
+                final float radius = 12f * v.getResources().getDisplayMetrics().density;
                 thumbContainer.setOutlineProvider(new ViewOutlineProvider() {
                     @Override public void getOutline(View view, Outline outline) {
                         outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), radius);

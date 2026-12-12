@@ -117,9 +117,9 @@ class PlaybackLogicUnitTest {
             MediaProbeHelper.resolveAutoDecoderDecision(MediaProbeHelper.DECODER_AUTO, sdClip, 6_000L, false)
         )
 
-        // Active color/deinterlace filters force SW so software pipeline applies cleanly
+        // Live libmpv vo=gpu color filters execute in hardware without dropping to SW
         assertEquals(
-            MediaProbeHelper.DECODER_SW,
+            MediaProbeHelper.DECODER_HW,
             MediaProbeHelper.resolveAutoDecoderDecision(MediaProbeHelper.DECODER_AUTO, x264_1080, 120_000L, true)
         )
 
@@ -314,6 +314,9 @@ class PlaybackLogicUnitTest {
             File("src/main/res/layout/activity_player.xml"),
             File("app/src/main/res/layout/activity_player.xml")
         ).first { it.exists() }.readText()
+        assertTrue(playerXml.contains("mpvTextureView"))
+        assertFalse(playerXml.contains("VLCVideoLayout"))
+        assertFalse(playerXml.contains("exoSurfaceView"))
         assertTrue(playerXml.contains("topHeaderPortrait"))
         assertTrue(playerXml.contains("topHeaderLandscape"))
         assertTrue(playerXml.contains("floatingActionsRow"))
@@ -328,7 +331,7 @@ class PlaybackLogicUnitTest {
             File("src/main/res/drawable/seek_progress.xml"),
             File("app/src/main/res/drawable/seek_progress.xml")
         ).first { it.exists() }.readText()
-        assertTrue(seekXml.contains("#FFFFFFFF"))
+        assertTrue(seekXml.contains("#B7F34D"))
         assertFalse(seekXml.contains("#398BFF"))
 
         val manifestXml = listOf(
@@ -370,9 +373,8 @@ class PlaybackLogicUnitTest {
         assertTrue(startOverIdx > controlsIdx)
         assertTrue(playerXml.contains("android:translationY=\"-2dp\""))
         assertTrue(playerXml.contains("android:translationY=\"4dp\""))
-        assertTrue(playerXml.contains("android:translationY=\"16dp\""))
-        assertTrue(playerXml.contains("android:translationY=\"-4dp\""))
-        assertTrue(playerXml.contains("android:layout_marginBottom=\"11dp\""))
+        assertTrue(playerXml.contains("android:translationY=\"12dp\""))
+        assertTrue(playerXml.contains("android:layout_marginBottom=\"24dp\""))
     }
 
     @Test
@@ -416,8 +418,8 @@ class PlaybackLogicUnitTest {
             File("src/main/res/layout/item_video_grid.xml"),
             File("app/src/main/res/layout/item_video_grid.xml")
         ).first { it.exists() }.readText()
-        assertTrue(itemVideoXml.contains("android:padding=\"10dp\""))
-        assertTrue(itemGridXml.contains("android:padding=\"10dp\""))
+        assertTrue(itemVideoXml.contains("android:paddingTop=\"10dp\""))
+        assertTrue(itemGridXml.contains("android:padding=\"8dp\""))
 
         val playerJava = listOf(
             File("src/main/java/com/nexaplay/video/PlayerActivity.java"),
@@ -425,9 +427,11 @@ class PlaybackLogicUnitTest {
         ).first { it.exists() }.readText()
         assertTrue(playerJava.contains("dismissAllActiveDialogs();"))
         assertTrue(playerJava.contains("hudControlsShowing"))
-        assertTrue(playerJava.contains("exoTextureAttached"))
-        assertTrue(playerJava.contains("canFastStartExo"))
+        assertTrue(playerJava.contains("ensureMpvEngineCreated"))
+        assertTrue(playerJava.contains("attachMpvSurfaceToEngine"))
         assertTrue(playerJava.contains("applyPreloadedSubtitlesIfNeeded"))
+        assertFalse(playerJava.contains("androidx.media3"))
+        assertFalse(playerJava.contains("org.videolan"))
         assertFalse(playerJava.contains("postDelayed(pipDismissCleanupRun"))
     }
 
@@ -445,8 +449,8 @@ class PlaybackLogicUnitTest {
             File("app/src/main/res/layout/activity_main.xml")
         ).first { it.exists() }.readText()
         assertTrue(mainXml.contains("android:id=\"@+id/ivResumePlay\""))
-        assertTrue(mainXml.contains("android:layout_width=\"29dp\""))
-        assertTrue(mainXml.contains("android:layout_height=\"29dp\""))
+        assertTrue(mainXml.contains("android:layout_width=\"28dp\""))
+        assertTrue(mainXml.contains("android:layout_height=\"28dp\""))
 
         val playerXml = listOf(
             File("src/main/res/layout/activity_player.xml"),
@@ -482,8 +486,8 @@ class PlaybackLogicUnitTest {
         ).first { it.exists() }.readText()
         assertTrue(playerJava.contains("applyTransparentPlayerSystemBars()"))
         assertTrue(playerJava.contains("setNavigationBarContrastEnforced(false)"))
-        assertTrue(playerJava.contains("attachViews(mVideoLayout, null, true, true)"))
-        assertTrue(playerJava.contains("findVideoTextureView(mVideoLayout)"))
+        assertTrue(playerJava.contains("mpv.attachSurface(mpvSurface)"))
+        assertTrue(playerJava.contains("mpvTextureView"))
         assertTrue(playerJava.contains("!hudControlsShowing || controlsOverlay == null"))
         assertFalse(playerJava.contains("applyHudOffsets("))
         assertFalse(playerJava.contains("previewHudControlPositions("))
@@ -503,60 +507,46 @@ class PlaybackLogicUnitTest {
     }
 
     @Test
-    fun embeddedSubtitleExtractor_maintainsSortedCuesDetectsBitmapAndIntegratesWithVlc() {
-        val track = EmbeddedSubtitleExtractor.ExtractedTrack(0, 3)
-        track.addCue(SubtitleCueParser.Cue(5_000L, 7_500L, "Second cue"))
-        track.addCue(SubtitleCueParser.Cue(1_000L, 3_500L, "First cue"))
-        assertEquals(2, track.getCueCount())
-        assertEquals("First cue", track.findActiveText(2_000L))
-        assertEquals("Second cue", track.findActiveText(6_000L))
-        assertNull(track.findActiveText(4_000L))
-
-        assertTrue(EmbeddedSubtitleExtractor.isBitmapSubtitleMime("application/pgs"))
-        assertTrue(EmbeddedSubtitleExtractor.isBitmapSubtitleMime("application/vobsub"))
-        assertFalse(EmbeddedSubtitleExtractor.isBitmapSubtitleMime("application/x-subrip"))
-        assertFalse(EmbeddedSubtitleExtractor.isBitmapSubtitleMime("text/x-ssa"))
-
-        val playerJava = listOf(
-            File("src/main/java/com/nexaplay/video/PlayerActivity.java"),
-            File("app/src/main/java/com/nexaplay/video/PlayerActivity.java")
-        ).first { it.exists() }.readText()
-        assertTrue(playerJava.contains("startEmbeddedSubtitleExtractionForVlc"))
-        assertTrue(playerJava.contains("activateVlcSpuTrackForOverlayOrNative"))
-        assertTrue(playerJava.contains("vlcSubtitleTickRun"))
+    fun eqPresetHelper_exposesAllTenBandPresetsAndFrequencies() {
+        assertEquals(10, EqPresetHelper.getBandCount())
+        assertEquals(18, EqPresetHelper.getPresetCount())
+        assertEquals("Classical", EqPresetHelper.getPresetName(0))
+        assertEquals("Vocal Clarity", EqPresetHelper.getPresetName(17))
+        assertEquals("Flat", EqPresetHelper.getPresetName(-1))
+        val rock = EqPresetHelper.getPreset(12)
+        assertEquals("Rock", rock.name)
+        assertEquals(10, rock.bands.size)
     }
 
     @Test
-    fun universalDecoderFallbackChain_cyclesThroughAllAvailableEnginesAndDecoders() {
-        // Starting on Exo HW cycles VLC SW -> VLC HW+ -> VLC HW -> exhausted (-1)
-        var mask = 1 shl MediaProbeHelper.SLOT_EXO_HW
-        val s1 = MediaProbeHelper.nextFallbackSlot(MediaProbeHelper.SLOT_EXO_HW, mask)
-        assertEquals(MediaProbeHelper.SLOT_VLC_SW, s1)
+    fun universalDecoderFallbackChain_cyclesThroughAllMpvDecoders() {
+        // Starting on HW cycles HW+ -> SW -> exhausted (-1)
+        var mask = 1 shl MediaProbeHelper.SLOT_MPV_HW
+        val s1 = MediaProbeHelper.nextFallbackSlot(MediaProbeHelper.SLOT_MPV_HW, mask)
+        assertEquals(MediaProbeHelper.SLOT_MPV_HW_PLUS, s1)
         mask = mask or (1 shl s1)
         val s2 = MediaProbeHelper.nextFallbackSlot(s1, mask)
-        assertEquals(MediaProbeHelper.SLOT_VLC_HW_PLUS, s2)
+        assertEquals(MediaProbeHelper.SLOT_MPV_SW, s2)
         mask = mask or (1 shl s2)
-        val s3 = MediaProbeHelper.nextFallbackSlot(s2, mask)
-        assertEquals(MediaProbeHelper.SLOT_VLC_HW, s3)
-        mask = mask or (1 shl s3)
-        assertEquals(-1, MediaProbeHelper.nextFallbackSlot(s3, mask))
+        assertEquals(-1, MediaProbeHelper.nextFallbackSlot(s2, mask))
 
-        // Starting on VLC SW tries Exo HW -> VLC HW+ -> VLC HW -> exhausted (-1)
-        var swMask = 1 shl MediaProbeHelper.SLOT_VLC_SW
-        val a1 = MediaProbeHelper.nextFallbackSlot(MediaProbeHelper.SLOT_VLC_SW, swMask)
-        assertEquals(MediaProbeHelper.SLOT_EXO_HW, a1)
+        // Starting on SW tries HW+ -> HW -> exhausted (-1)
+        var swMask = 1 shl MediaProbeHelper.SLOT_MPV_SW
+        val a1 = MediaProbeHelper.nextFallbackSlot(MediaProbeHelper.SLOT_MPV_SW, swMask)
+        assertEquals(MediaProbeHelper.SLOT_MPV_HW_PLUS, a1)
         swMask = swMask or (1 shl a1)
         val a2 = MediaProbeHelper.nextFallbackSlot(a1, swMask)
-        assertEquals(MediaProbeHelper.SLOT_VLC_HW_PLUS, a2)
+        assertEquals(MediaProbeHelper.SLOT_MPV_HW, a2)
         swMask = swMask or (1 shl a2)
-        val a3 = MediaProbeHelper.nextFallbackSlot(a2, swMask)
-        assertEquals(MediaProbeHelper.SLOT_VLC_HW, a3)
-        swMask = swMask or (1 shl a3)
-        assertEquals(-1, MediaProbeHelper.nextFallbackSlot(a3, swMask))
+        assertEquals(-1, MediaProbeHelper.nextFallbackSlot(a2, swMask))
+
+        assertEquals("mediacodec", MediaProbeHelper.hwdecOptionForDecoder(MediaProbeHelper.DECODER_HW))
+        assertEquals("mediacodec-copy", MediaProbeHelper.hwdecOptionForDecoder(MediaProbeHelper.DECODER_HW_PLUS))
+        assertEquals("no", MediaProbeHelper.hwdecOptionForDecoder(MediaProbeHelper.DECODER_SW))
     }
 
     @Test
-    fun audioFocusToggleAndFallbackWatchdog_areWiredAcrossEnginesAndSettings() {
+    fun audioFocusToggleAndFallbackWatchdog_areWiredAcrossMpvAndSettings() {
         val prefsJava = listOf(
             File("src/main/java/com/nexaplay/video/PrefsManager.java"),
             File("app/src/main/java/com/nexaplay/video/PrefsManager.java")
@@ -575,10 +565,10 @@ class PlaybackLogicUnitTest {
             File("app/src/main/java/com/nexaplay/video/PlayerActivity.java")
         ).first { it.exists() }.readText()
         assertTrue(playerJava.contains("syncAudioFocusPolicy"))
-        assertTrue(playerJava.contains("requestVlcAudioFocusIfEnabled"))
         assertTrue(playerJava.contains("abandonManualAudioFocus"))
         assertTrue(playerJava.contains("triggerNextDecoderFallback"))
-        assertTrue(playerJava.contains("exo_unsupported_video"))
+        assertTrue(playerJava.contains("mpv_open_error"))
+        assertTrue(playerJava.contains("mpv_no_vout"))
     }
 
     @Test
@@ -599,9 +589,8 @@ class PlaybackLogicUnitTest {
             File("src/main/java/com/nexaplay/video/PlayerActivity.java"),
             File("app/src/main/java/com/nexaplay/video/PlayerActivity.java")
         ).first { it.exists() }.readText()
-        assertTrue(playerJava.contains("exo_audio_codec_error"))
-        assertTrue(playerJava.contains("exo_audio_sink_error"))
-        assertTrue(playerJava.contains("exo_unsupported_audio"))
+        assertTrue(playerJava.contains("mpv_end_error"))
+        assertTrue(playerJava.contains("mpv_no_audio"))
         assertTrue(playerJava.contains("checkAudioFallbackWatchdog"))
         assertTrue(playerJava.contains("audioFallbackWatchdogRun"))
     }

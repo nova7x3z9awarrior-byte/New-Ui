@@ -7,16 +7,16 @@ import androidx.annotation.Nullable;
 final class NexaAudioFxHelper {
     private LoudnessEnhancer loudnessEnhancer;
     private Equalizer systemEqualizer;
-    private int boundSessionId = 0;
+    private int boundSessionId = -1;
 
     void bindSession(int audioSessionId) {
-        if (audioSessionId <= 0 || audioSessionId == boundSessionId) return;
+        if (audioSessionId < 0 || audioSessionId == boundSessionId) return;
         release();
         boundSessionId = audioSessionId;
     }
 
     void applyBoost(int audioSessionId, int volumeBoostPct, boolean muted) {
-        if (audioSessionId <= 0) return;
+        if (audioSessionId < 0) return;
         bindSession(audioSessionId);
         int gainMb = (muted || volumeBoostPct <= 100)
                 ? 0
@@ -40,7 +40,7 @@ final class NexaAudioFxHelper {
     }
 
     void applyEqualizer(int audioSessionId, int presetIdx, float preAmpDb, @Nullable float[] bandAmps10) {
-        if (audioSessionId <= 0) return;
+        if (audioSessionId < 0) return;
         bindSession(audioSessionId);
         if (presetIdx == 0) {
             if (systemEqualizer != null) {
@@ -72,7 +72,7 @@ final class NexaAudioFxHelper {
     }
 
     void release() {
-        boundSessionId = 0;
+        boundSessionId = -1;
         if (loudnessEnhancer != null) {
             try { loudnessEnhancer.setEnabled(false); } catch (Exception ignored) {}
             try { loudnessEnhancer.release(); } catch (Exception ignored) {}

@@ -7,7 +7,6 @@ import android.media.MediaFormat;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
 import androidx.annotation.Nullable;
-import org.videolan.libvlc.interfaces.IMedia;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -18,44 +17,44 @@ public final class MediaProbeHelper {
     public static final int DECODER_HW_PLUS = 2;
     public static final int DECODER_SW = 3;
 
-    public static final int SLOT_EXO_HW = 0;
-    public static final int SLOT_VLC_HW_PLUS = 1;
-    public static final int SLOT_VLC_SW = 2;
-    public static final int SLOT_VLC_HW = 3;
+    public static final int SLOT_MPV_HW = 0;
+    public static final int SLOT_MPV_HW_PLUS = 1;
+    public static final int SLOT_MPV_SW = 2;
 
-    public static int slotForDecoder(int decoderMode, boolean usingExo) {
-        if (usingExo) return SLOT_EXO_HW;
-        if (decoderMode == DECODER_HW_PLUS) return SLOT_VLC_HW_PLUS;
-        if (decoderMode == DECODER_SW) return SLOT_VLC_SW;
-        return SLOT_VLC_HW;
+    public static int slotForDecoder(int decoderMode) {
+        if (decoderMode == DECODER_HW_PLUS) return SLOT_MPV_HW_PLUS;
+        if (decoderMode == DECODER_SW) return SLOT_MPV_SW;
+        return SLOT_MPV_HW;
     }
 
     public static int decoderForSlot(int slot) {
         switch (slot) {
-            case SLOT_VLC_HW_PLUS: return DECODER_HW_PLUS;
-            case SLOT_VLC_SW: return DECODER_SW;
-            case SLOT_EXO_HW:
-            case SLOT_VLC_HW:
+            case SLOT_MPV_HW_PLUS: return DECODER_HW_PLUS;
+            case SLOT_MPV_SW: return DECODER_SW;
+            case SLOT_MPV_HW:
             default: return DECODER_HW;
         }
+    }
+
+    public static String hwdecOptionForDecoder(int decoderMode) {
+        if (decoderMode == DECODER_SW) return "no";
+        if (decoderMode == DECODER_HW_PLUS) return "mediacodec-copy";
+        return "mediacodec";
     }
 
     public static int nextFallbackSlot(int currentSlot, int triedMask) {
         int maskWithCurrent = triedMask | (1 << currentSlot);
         int[] order;
         switch (currentSlot) {
-            case SLOT_EXO_HW:
-                order = new int[]{SLOT_VLC_SW, SLOT_VLC_HW_PLUS, SLOT_VLC_HW};
+            case SLOT_MPV_HW:
+                order = new int[]{SLOT_MPV_HW_PLUS, SLOT_MPV_SW};
                 break;
-            case SLOT_VLC_HW_PLUS:
-                order = new int[]{SLOT_VLC_SW, SLOT_EXO_HW, SLOT_VLC_HW};
+            case SLOT_MPV_HW_PLUS:
+                order = new int[]{SLOT_MPV_SW, SLOT_MPV_HW};
                 break;
-            case SLOT_VLC_HW:
-                order = new int[]{SLOT_EXO_HW, SLOT_VLC_SW, SLOT_VLC_HW_PLUS};
-                break;
-            case SLOT_VLC_SW:
+            case SLOT_MPV_SW:
             default:
-                order = new int[]{SLOT_EXO_HW, SLOT_VLC_HW_PLUS, SLOT_VLC_HW};
+                order = new int[]{SLOT_MPV_HW_PLUS, SLOT_MPV_HW};
                 break;
         }
         for (int candidate : order) {
@@ -68,12 +67,25 @@ public final class MediaProbeHelper {
 
     public static String slotLabel(int slot) {
         switch (slot) {
-            case SLOT_EXO_HW: return "Hardware Decoder";
-            case SLOT_VLC_HW_PLUS: return "HW+ Decoder";
-            case SLOT_VLC_SW: return "Software Decoder";
-            case SLOT_VLC_HW: return "VLC HW Decoder";
-            default: return "Auto Decoder";
+            case SLOT_MPV_HW: return "HW (MediaCodec)";
+            case SLOT_MPV_HW_PLUS: return "HW+ (MediaCodec Copy)";
+            case SLOT_MPV_SW: return "SW (FFmpeg)";
+            default: return "Auto (libmpv)";
         }
+    }
+
+    public static final class MpvDiagnostics {
+        public String videoCodec = "";
+        public String audioCodec = "";
+        public String hwdecCurrent = "";
+        public int videoWidth = 0;
+        public int videoHeight = 0;
+        public double fps = 0.0;
+        public long droppedFrames = 0L;
+        public long videoBitrateBps = 0L;
+        public long audioBitrateBps = 0L;
+        public String voCurrent = "";
+        public String aoCurrent = "";
     }
 
     public static final class ProbeInfo {
@@ -170,7 +182,6 @@ public final class MediaProbeHelper {
             try { extractor.release(); } catch (Exception ignored) {}
         }
 
-        // Fill remaining dimensions/rotation/duration via MediaMetadataRetriever if needed
         if ((info.hasVideo && (info.width <= 0 || info.height <= 0)) || info.durationMs <= 0 || (!info.hasVideo && !info.hasAudio)) {
             MediaMetadataRetriever mmr = new MediaMetadataRetriever();
             try {
@@ -218,9 +229,8 @@ public final class MediaProbeHelper {
     }
 
     /**
-     * Pure decoder selection policy.
-     * Ensures 1080p x264 / x265 10-bit HEVC / VP9 / AV1 ALWAYS select Hardware MediaCodec
-     * in Auto mode so startup lag and dropped frames are eliminated.
+     * Smart libmpv decoder selection policy.
+     * HD/HEVC/VP9/AV1 default to hardware mediacodec; custom video filters or audio-only select HW+ or SW cleanly.
      */
     public static int resolveAutoDecoderDecision(
             int userDecoderMode,
@@ -231,15 +241,12 @@ public final class MediaProbeHelper {
         if (userDecoderMode == DECODER_HW_PLUS) return DECODER_HW_PLUS;
         if (userDecoderMode == DECODER_HW) return DECODER_HW;
 
-        // Auto mode:
-        if (hasVideoFilters) return DECODER_SW;
+        if (hasVideoFilters) return DECODER_HW; // vo=gpu handles color filters in hardware!
         if (probe != null && probe.isAudioOnly()) return DECODER_SW;
 
         int maxDim = probe != null ? Math.max(probe.width, probe.height) : 0;
         boolean modernOrHevc = probe != null && probe.isHevcOrModernCodec();
 
-        // Only tiny SD (< 720p) non-HEVC clips <= 15s use fast multi-threaded SW directly;
-        // 720p/1080p/2K/4K, x264 HD, x265 10-bit HEVC, VP9, AV1 all stay on Hardware MediaCodec.
         boolean tinySdShortClip = durationMs > 0L
                 && durationMs <= 15_000L
                 && maxDim > 0
@@ -254,7 +261,7 @@ public final class MediaProbeHelper {
         String m = mime.toLowerCase(Locale.US);
         if (m.contains("avc") || m.contains("h264")) return "H.264 / AVC";
         if (m.contains("hevc") || m.contains("h265")) return "H.265 / HEVC";
-        if (m.contains("av01")) return "AV1";
+        if (m.contains("av01") || m.contains("av1")) return "AV1";
         if (m.contains("x-vnd.on2.vp9") || m.contains("vp9")) return "VP9";
         if (m.contains("x-vnd.on2.vp8") || m.contains("vp8")) return "VP8";
         if (m.contains("mp4v-es")) return "MPEG-4";
@@ -296,7 +303,7 @@ public final class MediaProbeHelper {
     public static String buildDiagnosticsText(
             VideoItem item,
             @Nullable ProbeInfo probe,
-            @Nullable IMedia media,
+            @Nullable MpvDiagnostics mpvStats,
             int activeDecoder,
             int userDecoderMode,
             int audioOutMode,
@@ -313,36 +320,26 @@ public final class MediaProbeHelper {
                     : String.format(Locale.US, "%.1f MB", mb)).append('\n');
         }
 
-        String vCodec = probe != null && !probe.videoCodec.isEmpty() ? probe.videoCodec
-                : (item != null && item.videoCodec != null ? item.videoCodec : "");
-        String aCodec = probe != null && !probe.audioCodec.isEmpty() ? probe.audioCodec
-                : (item != null && item.audioCodec != null ? item.audioCodec : "");
+        String vCodec = mpvStats != null && !mpvStats.videoCodec.isEmpty() ? mpvStats.videoCodec
+                : (probe != null && !probe.videoCodec.isEmpty() ? probe.videoCodec
+                : (item != null && item.videoCodec != null ? item.videoCodec : ""));
+        String aCodec = mpvStats != null && !mpvStats.audioCodec.isEmpty() ? mpvStats.audioCodec
+                : (probe != null && !probe.audioCodec.isEmpty() ? probe.audioCodec
+                : (item != null && item.audioCodec != null ? item.audioCodec : ""));
 
-        if (media != null) {
-            try {
-                int tc = media.getTrackCount();
-                for (int i = 0; i < tc; i++) {
-                    IMedia.Track t = media.getTrack(i);
-                    if (t == null) continue;
-                    if (t.type == IMedia.Track.Type.Video && vCodec.isEmpty() && t.codec != null) {
-                        vCodec = t.codec.toUpperCase(Locale.US);
-                    } else if (t.type == IMedia.Track.Type.Audio && aCodec.isEmpty() && t.codec != null) {
-                        aCodec = t.codec.toUpperCase(Locale.US);
-                    }
-                }
-            } catch (Exception ignored) {}
-        }
-
-        int w = probe != null && probe.width > 0 ? probe.width : (item != null ? item.width : 0);
-        int h = probe != null && probe.height > 0 ? probe.height : (item != null ? item.height : 0);
+        int w = mpvStats != null && mpvStats.videoWidth > 0 ? mpvStats.videoWidth
+                : (probe != null && probe.width > 0 ? probe.width : (item != null ? item.width : 0));
+        int h = mpvStats != null && mpvStats.videoHeight > 0 ? mpvStats.videoHeight
+                : (probe != null && probe.height > 0 ? probe.height : (item != null ? item.height : 0));
         if (item == null || !item.isAudioOnly) {
             sb.append("Resolution: ").append(w > 0 && h > 0 ? (w + " x " + h) : "Unknown").append('\n');
         }
         if (!vCodec.isEmpty()) {
             sb.append("Video Codec: ").append(vCodec);
             if (probe != null && probe.is10BitHevc()) sb.append(" (10-bit)");
-            if (probe != null && probe.frameRate > 0f) {
-                sb.append(String.format(Locale.US, " @ %.2f fps", probe.frameRate));
+            double fps = mpvStats != null && mpvStats.fps > 0.0 ? mpvStats.fps : (probe != null ? probe.frameRate : 0.0);
+            if (fps > 0.0) {
+                sb.append(String.format(Locale.US, " @ %.2f fps", fps));
             }
             sb.append('\n');
         }
@@ -353,30 +350,30 @@ public final class MediaProbeHelper {
             if (probe != null && (probe.audioChannels > 0 || probe.audioSampleRate > 0)) sb.append(')');
             sb.append('\n');
         }
-        if (probe != null && probe.bitrate > 0) {
-            sb.append("Bitrate: ").append(probe.bitrate / 1000).append(" kbps\n");
+        long vbps = mpvStats != null && mpvStats.videoBitrateBps > 0 ? mpvStats.videoBitrateBps : (probe != null ? probe.bitrate : 0);
+        if (vbps > 0) {
+            sb.append("Bitrate: ").append(vbps / 1000L).append(" kbps\n");
         }
 
         String[] decNames = {"Auto", "HW", "HW+", "SW"};
-        String[] aoutNames = {"Auto (AudioTrack + Warmup)", "OpenSL ES", "AudioTrack Direct"};
+        String[] aoutNames = {"Auto (AudioTrack)", "OpenSL ES", "AudioTrack Direct"};
+        sb.append("Engine: libmpv (GPU / OpenGL ES)\n");
         sb.append("Active Decoder: ").append(decNames[Math.max(0, Math.min(3, activeDecoder))])
                 .append(" (Setting: ").append(decNames[Math.max(0, Math.min(3, userDecoderMode))]).append(")\n");
+        if (mpvStats != null && !mpvStats.hwdecCurrent.isEmpty()) {
+            sb.append("hwdec-current: ").append(mpvStats.hwdecCurrent).append('\n');
+        }
         sb.append("Audio Output: ").append(aoutNames[Math.max(0, Math.min(2, audioOutMode))]).append('\n');
         sb.append("Speed: ").append(String.format(Locale.US, "%.2fx", speed)).append('\n');
 
-        if (media != null) {
-            try {
-                IMedia.Stats st = media.getStats();
-                if (st != null) {
-                    sb.append("\nLive Engine Stats:\n");
-                    sb.append("Displayed Frames: ").append(st.displayedPictures).append('\n');
-                    sb.append("Dropped Frames: ").append(st.lostPictures).append('\n');
-                    sb.append("Decoded Video / Audio Blocks: ").append(st.decodedVideo).append(" / ").append(st.decodedAudio).append('\n');
-                    if (st.demuxBitrate > 0f) {
-                        sb.append(String.format(Locale.US, "Demux Rate: %.0f kbps\n", st.demuxBitrate * 8000f));
-                    }
-                }
-            } catch (Exception ignored) {}
+        if (mpvStats != null) {
+            sb.append("\nLive Engine Stats:\n");
+            if (!mpvStats.voCurrent.isEmpty()) sb.append("Video Output: ").append(mpvStats.voCurrent).append('\n');
+            if (!mpvStats.aoCurrent.isEmpty()) sb.append("Audio Driver: ").append(mpvStats.aoCurrent).append('\n');
+            sb.append("Dropped Frames: ").append(mpvStats.droppedFrames).append('\n');
+            if (mpvStats.audioBitrateBps > 0L) {
+                sb.append("Audio Bitrate: ").append(mpvStats.audioBitrateBps / 1000L).append(" kbps\n");
+            }
         }
 
         if (item != null && item.path != null) {

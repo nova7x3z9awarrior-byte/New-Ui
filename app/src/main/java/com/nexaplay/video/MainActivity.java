@@ -669,27 +669,28 @@ public class MainActivity extends AppCompatActivity {
         int accent = prefs.getAccentColor();
         int accentSoft = prefs.getAccentSoftColor();
         GradientDrawable fabBg = new GradientDrawable();
-        fabBg.setColor(0xFF5B92F6);
-        fabBg.setCornerRadius(UiHelper.dp(this, 27));
+        fabBg.setColor(accent);
+        fabBg.setCornerRadius(UiHelper.dp(this, 28));
         fabResumePill.setBackground(fabBg);
         scanProgressBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
         ImageView tabVaultIcon = findViewById(R.id.ivTabVaultIcon);
         ImageView tabSettingsIcon = findViewById(R.id.ivTabSettingsIcon);
-        if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(0xFFD9DBE0));
-        if (tabSettingsIcon != null) tabSettingsIcon.setImageTintList(ColorStateList.valueOf(0xFFD9DBE0));
+        if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(accent));
+        if (tabSettingsIcon != null) tabSettingsIcon.setImageTintList(ColorStateList.valueOf(0xFF32C9BD));
         if (btnFilter != null) {
-            btnFilter.setImageTintList(ColorStateList.valueOf(filterSpec.isActive() ? accent : 0xFF8E949E));
+            btnFilter.setImageTintList(ColorStateList.valueOf(filterSpec.isActive() ? accent : 0xFF848C9B));
         }
 
         GradientDrawable pillBg = new GradientDrawable();
         pillBg.setColor(accentSoft);
-        pillBg.setCornerRadius(UiHelper.dp(this, 14));
+        pillBg.setStroke(UiHelper.dp(this, 1), 0x44B7F34D);
+        pillBg.setCornerRadius(UiHelper.dp(this, 18));
         if (navMode == 0) {
             ivNavVideo.setBackground(pillBg);
             ivNavVideo.setImageResource(R.drawable.ic_nav_media_active);
             ivNavVideo.setImageTintList(null);
             ivNavSettings.setBackground(null);
-            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF8E949E));
+            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF848C9B));
         } else {
             ivNavSettings.setBackground(pillBg);
             ivNavSettings.setImageTintList(ColorStateList.valueOf(accent));
@@ -702,8 +703,8 @@ public class MainActivity extends AppCompatActivity {
     private void applyChromeInsetsAndPalette() {
         boolean inFolderMode = (navMode == 0 && openFolder != null);
         boolean selActive = (navMode == 0 && isSelectionActive());
-        int bgColor = 0xFF101318;
-        int navBarColor = selActive ? 0xFF151920 : (inFolderMode ? 0xFF101318 : 0xFF161A20);
+        int bgColor = 0xFF08090B;
+        int navBarColor = selActive ? 0xFF12141A : 0xFF08090B;
         getWindow().setStatusBarColor(bgColor);
         getWindow().setNavigationBarColor(navBarColor);
         if (mainRoot != null) mainRoot.setBackgroundColor(bgColor);
@@ -715,7 +716,7 @@ public class MainActivity extends AppCompatActivity {
         if (subFilterBar != null) subFilterBar.setBackgroundColor(bgColor);
 
         if (bottomBar != null) bottomBar.setVisibility(inFolderMode ? View.GONE : View.VISIBLE);
-        if (bottomDivider != null) bottomDivider.setVisibility(inFolderMode ? View.GONE : View.VISIBLE);
+        if (bottomDivider != null) bottomDivider.setVisibility(View.GONE);
         if (selectionActionBar != null) selectionActionBar.setVisibility(selActive ? View.VISIBLE : View.GONE);
         if (footerNavSpacer != null) {
             boolean needFolderSpacer = inFolderMode && selActive;
@@ -733,13 +734,13 @@ public class MainActivity extends AppCompatActivity {
         if (recyclerView != null) {
             int bottomPad = inFolderMode
                     ? lastSysInsets.bottom + UiHelper.dp(this, selActive ? 104 : 88)
-                    : UiHelper.dp(this, selActive ? 104 : 96);
+                    : UiHelper.dp(this, selActive ? 118 : 112);
             recyclerView.setPadding(0, UiHelper.dp(this, 4), 0, bottomPad);
         }
         if (fabResumePill != null && fabResumePill.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) fabResumePill.getLayoutParams();
-            int targetBottom = lastSysInsets.bottom + UiHelper.dp(this, 84);
-            int targetEnd = UiHelper.dp(this, 16);
+            int targetBottom = lastSysInsets.bottom + UiHelper.dp(this, inFolderMode ? 24 : 92);
+            int targetEnd = UiHelper.dp(this, 18);
             if (mlp.bottomMargin != targetBottom || mlp.getMarginEnd() != targetEnd) {
                 mlp.bottomMargin = targetBottom;
                 mlp.setMarginEnd(targetEnd);
@@ -1236,10 +1237,12 @@ public class MainActivity extends AppCompatActivity {
         if (chip == null || tv == null) return;
         if (active && template.getConstantState() != null) {
             chip.setBackground(template.getConstantState().newDrawable());
-            tv.setTextColor(0xFFF2F3F5);
+            tv.setTextColor(0xFF090B0E);
+            tv.setTypeface(brandTypeface, Typeface.BOLD);
         } else {
             chip.setBackgroundResource(R.drawable.bg_chip_pill);
-            tv.setTextColor(0xFFF2F3F5);
+            tv.setTextColor(0xFFF4F6FA);
+            tv.setTypeface(regularTitleTypeface, Typeface.NORMAL);
         }
     }
 
@@ -1609,7 +1612,7 @@ public class MainActivity extends AppCompatActivity {
 
         TextView btnApply = new TextView(this);
         btnApply.setText("Apply Filters");
-        btnApply.setTextColor(Color.WHITE);
+        btnApply.setTextColor(0xFF090B0E);
         btnApply.setTextSize(14f);
         btnApply.setTypeface(Typeface.DEFAULT_BOLD);
         btnApply.setGravity(Gravity.CENTER);
@@ -1981,7 +1984,7 @@ public class MainActivity extends AppCompatActivity {
         if (topBar != null) topBar.setVisibility(active && navMode == 0 ? View.GONE : View.VISIBLE);
         if (tvSelectedCount != null) tvSelectedCount.setText(count + " selected");
         if (btnActionSelectAll != null) {
-            btnActionSelectAll.setImageTintList(ColorStateList.valueOf(isAllVisibleSelected() ? 0xFF669DF6 : 0xFFDCE1E8));
+            btnActionSelectAll.setImageTintList(ColorStateList.valueOf(isAllVisibleSelected() ? prefs.getAccentColor() : 0xFFDCE1E8));
         }
         applyChromeInsetsAndPalette();
         if (active && fabResumePill != null) {
@@ -2498,6 +2501,7 @@ public class MainActivity extends AppCompatActivity {
         doneBg.setColor(accent);
         doneBg.setCornerRadius(UiHelper.dp(this, 22));
         btnDone.setBackground(doneBg);
+        btnDone.setTextColor(0xFF090B0E);
 
         int normMode = FileManagerHelper.normalizeSortCriteria(sortMode);
         int checkId = R.id.rbName;

@@ -285,13 +285,13 @@ final class UiHelper {
 
         ImageView iv = new ImageView(ctx);
         iv.setImageResource(iconRes);
-        iv.setImageTintList(ColorStateList.valueOf(danger ? 0xFFE53935 : 0xFFD9DBE0));
+        iv.setImageTintList(ColorStateList.valueOf(danger ? 0xFFFF4D1F : 0xFFEAEDF3));
         int iconSize = dp(ctx, compact ? 18 : 20);
         row.addView(iv, new LinearLayout.LayoutParams(iconSize, iconSize));
 
         TextView tv = new TextView(ctx);
         tv.setText(label);
-        tv.setTextColor(danger ? 0xFFE53935 : 0xFFF2F3F5);
+        tv.setTextColor(danger ? 0xFFFF4D1F : 0xFFF4F6FA);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, compact ? 13f : 14f);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.setMargins(dp(ctx, compact ? 11 : 12), 0, dp(ctx, 8), 0);
@@ -300,7 +300,7 @@ final class UiHelper {
         if (valueBadge != null && !valueBadge.isEmpty()) {
             TextView tvVal = new TextView(ctx);
             tvVal.setText(valueBadge);
-            tvVal.setTextColor(0xFF4F8DF7);
+            tvVal.setTextColor(0xFFB7F34D);
             tvVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, compact ? 11.5f : 12f);
             tvVal.setTypeface(Typeface.DEFAULT_BOLD);
             row.addView(tvVal);
@@ -317,13 +317,14 @@ final class UiHelper {
                                        @Nullable View.OnClickListener listener) {
         TextView btn = new TextView(ctx);
         btn.setText(label);
-        btn.setTextColor(0xFFFFFFFF);
+        double lum = (0.299 * Color.red(bgColor) + 0.587 * Color.green(bgColor) + 0.114 * Color.blue(bgColor)) / 255.0;
+        btn.setTextColor(lum > 0.58 ? 0xFF090B0E : 0xFFF4F6FA);
         btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         if (bold) btn.setTypeface(Typeface.DEFAULT_BOLD);
         btn.setGravity(Gravity.CENTER);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(bgColor);
-        bg.setCornerRadius(dp(ctx, 12));
+        bg.setCornerRadius(dp(ctx, 14));
         btn.setBackground(bg);
         if (listener != null) btn.setOnClickListener(listener);
         return btn;

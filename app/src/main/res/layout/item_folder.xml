@@ -4,42 +4,54 @@
     android:id="@+id/folderRowRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="0dp"
-    android:background="@drawable/bg_row_ripple_gray"
+    android:layout_marginHorizontal="14dp"
+    android:layout_marginVertical="5dp"
+    android:background="@drawable/bg_bento_card"
+    android:foreground="@drawable/bg_row_ripple_gray"
     android:gravity="center_vertical"
-    android:minHeight="68dp"
+    android:minHeight="76dp"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="10dp"
+    android:paddingStart="14dp"
+    android:paddingTop="12dp"
     android:paddingEnd="8dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="12dp">
 
     <FrameLayout
-        android:layout_width="54dp"
-        android:layout_height="44dp">
+        android:layout_width="50dp"
+        android:layout_height="46dp">
 
-        <ImageView
-            android:id="@+id/ivFolderIcon"
-            android:layout_width="50dp"
-            android:layout_height="42dp"
+        <FrameLayout
+            android:id="@+id/folderIconBadge"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:layout_gravity="center_vertical|start"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_folder"
-            app:tint="@color/nexa_folder_gray" />
+            android:background="@drawable/bg_folder_badge_dark">
+
+            <ImageView
+                android:id="@+id/ivFolderIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_folder"
+                app:tint="@color/nexa_lime" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvFolderNewCount"
             android:layout_width="wrap_content"
-            android:layout_height="20dp"
+            android:layout_height="19dp"
             android:layout_gravity="top|end"
             android:background="@drawable/bg_badge_count"
+            android:fontFamily="@font/outfit"
+            android:fontFeatureSettings="tnum"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:minWidth="20dp"
+            android:minWidth="19dp"
             android:paddingHorizontal="4dp"
             android:text="1"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </FrameLayout>
@@ -57,18 +69,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="@font/roboto"
+            android:fontFamily="@font/outfit"
+            android:letterSpacing="-0.01"
             android:maxLines="1"
             android:textColor="@color/nexa_text_primary"
-            android:textSize="16sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvVideoCount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/roboto"
-            android:textColor="@color/nexa_text_muted"
+            android:fontFamily="@font/plus_jakarta_sans"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/nexa_text_secondary"
             android:textSize="12.5sp" />
     </LinearLayout>
 
@@ -78,11 +93,12 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="4dp"
         android:background="@drawable/bg_folder_date_pill"
-        android:fontFamily="@font/roboto"
-        android:paddingHorizontal="6dp"
-        android:paddingVertical="2dp"
+        android:fontFamily="@font/plus_jakarta_sans"
+        android:fontFeatureSettings="tnum"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="3dp"
         android:textColor="@color/nexa_text_muted"
-        android:textSize="9.5sp"
+        android:textSize="10sp"
         android:visibility="gone" />
 
     <ImageView
@@ -96,7 +112,7 @@
 
     <ImageView
         android:id="@+id/btnMoreFolder"
-        android:layout_width="38dp"
+        android:layout_width="40dp"
         android:layout_height="40dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="Folder options"

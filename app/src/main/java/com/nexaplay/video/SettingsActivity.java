@@ -67,8 +67,8 @@ public class SettingsActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        getWindow().setStatusBarColor(0xFF101318);
-        getWindow().setNavigationBarColor(0xFF101318);
+        getWindow().setStatusBarColor(0xFF08090B);
+        getWindow().setNavigationBarColor(0xFF08090B);
         setContentView(R.layout.activity_settings);
         View root = findViewById(R.id.settingsRoot);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
@@ -143,12 +143,12 @@ public class SettingsActivity extends AppCompatActivity {
         addS(R.drawable.ic_history, "Show clock with controls", "Display current clock in player HUD", prefs.isShowPlayerClock(), v -> prefs.raw().edit().putBoolean("show_player_clock", v).apply());
 
         addH("Playback & Audio");
-        addC(R.drawable.ic_volume, "Audio output engine", new String[]{"Auto (AudioTrack + Silent Warmup)", "OpenSL ES (Low Latency)", "AudioTrack Direct"}, prefs.getAudioOutputMode(), i -> prefs.setAudioOutputMode(i));
+        addC(R.drawable.ic_volume, "Audio output engine", new String[]{"AudioTrack (Recommended)", "OpenSL ES (Low Latency)", "AudioTrack Direct"}, prefs.getAudioOutputMode(), i -> prefs.setAudioOutputMode(i));
         addS(R.drawable.ic_equalizer, "Anti-pop startup fade-in", "Smooth fade to eliminate playback and seek click", prefs.isStartupFadeEnabled(), v -> prefs.setStartupFadeEnabled(v));
         int[] fadeDurations = {120, 280, 450, 650};
         String[] fadeLabels = {"Fast (120 ms)", "Balanced (280 ms)", "Smooth (450 ms)", "Cinema (650 ms)"};
         addC(R.drawable.ic_equalizer, "Startup & seek fade duration", fadeLabels, idx(fadeDurations, prefs.getStartupFadeMs()), i -> prefs.setStartupFadeMs(fadeDurations[i]));
-        addC(R.drawable.ic_decoder, "Default decoder", new String[]{"Auto (HW for HD/10-bit HEVC)", "HW (Hardware MediaCodec)", "HW+ (Strict Hardware)", "SW (Software)"}, prefs.getDecoderMode(), i -> prefs.setDecoderMode(i));
+        addC(R.drawable.ic_decoder, "Default decoder", new String[]{"Auto (Hardware+ for HD/HEVC)", "HW+ (MediaCodec Direct)", "HW (Surface Copy)", "SW (FFmpeg Software)"}, prefs.getDecoderMode(), i -> prefs.setDecoderMode(i));
         addS(R.drawable.ic_decoder, "Auto HW-to-SW fallback", "Recover automatically if hardware decoder drops video frames", prefs.isAutoHwToSwFallback(), v -> prefs.raw().edit().putBoolean("auto_hw_sw_fallback", v).apply());
         String[] speedOpts = {"0.75x", "1.0x (Default)", "1.25x", "1.5x", "2.0x"};
         float[] speedVals = {0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
@@ -258,7 +258,7 @@ public class SettingsActivity extends AppCompatActivity {
                 prefs.setVaultBiometricEnabled(v);
             }
         });
-        addI(R.drawable.ic_info, "Offline Engine Info", "Arch Player v3.0 • 100% Offline • LibVLC + MediaCodec");
+        addI(R.drawable.ic_info, "Offline Engine Info", "Arch Player v3.0 • 100% Offline • libmpv");
         addA(R.drawable.ic_info, "View last crash log", "Check diagnostic engine log", () -> UiHelper.showDialog(UiHelper.dialogBuilder(this)
                 .setTitle("Last Crash Log").setMessage(prefs.getLastCrash()).setPositiveButton("OK", null)));
     }
@@ -302,22 +302,13 @@ public class SettingsActivity extends AppCompatActivity {
     private int idx(int[] a, int v) { for (int i = 0; i < a.length; i++) if (a[i] == v) return i; return 0; }
 
     private void addH(String t) {
-        View topDiv = null;
-        if (!sections.isEmpty()) {
-            topDiv = new View(this);
-            topDiv.setBackgroundColor(0xFF292B30);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, UiHelper.dp(this, 1));
-            dlp.topMargin = UiHelper.dp(this, 6);
-            container.addView(topDiv, dlp);
-        }
-
         TextView tv = new TextView(this);
-        tv.setText(t);
-        tv.setTextColor(0xFF8E949E);
-        tv.setTextSize(12.5f);
-        tv.setLetterSpacing(0.04f);
+        tv.setText(t.toUpperCase(java.util.Locale.US));
+        tv.setTextColor(0xFF939AA8);
+        tv.setTextSize(11.5f);
+        tv.setLetterSpacing(0.06f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setPadding(UiHelper.dp(this, 4), UiHelper.dp(this, sections.isEmpty() ? 18 : 24), UiHelper.dp(this, 4), UiHelper.dp(this, 10));
+        tv.setPadding(UiHelper.dp(this, 6), UiHelper.dp(this, sections.isEmpty() ? 12 : 20), UiHelper.dp(this, 6), UiHelper.dp(this, 8));
         tv.setTag(t);
         container.addView(tv);
         rows.add(tv);
@@ -325,21 +316,21 @@ public class SettingsActivity extends AppCompatActivity {
         currentSectionCard = new LinearLayout(this);
         currentSectionCard.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
-        clp.setMargins(0, UiHelper.dp(this, 0), 0, UiHelper.dp(this, 8));
+        clp.setMargins(0, 0, 0, UiHelper.dp(this, 6));
         currentSectionCard.setLayoutParams(clp);
-        currentSectionCard.setBackgroundColor(Color.TRANSPARENT);
-        currentSectionCard.setClipToOutline(false);
+        currentSectionCard.setBackgroundResource(R.drawable.bg_bento_card);
+        currentSectionCard.setClipToOutline(true);
         container.addView(currentSectionCard);
-        sections.add(new SectionHolder(topDiv, tv, currentSectionCard));
+        sections.add(new SectionHolder(null, tv, currentSectionCard));
     }
 
     private void appendRowToSection(View row) {
         SectionHolder cur = sections.get(sections.size() - 1);
         if (!cur.items.isEmpty()) {
             View divider = new View(this);
-            divider.setBackgroundColor(0xFF1D222B);
+            divider.setBackgroundColor(0xFF1C2029);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, UiHelper.dp(this, 1));
-            dlp.setMargins(UiHelper.dp(this, 48), 0, UiHelper.dp(this, 8), 0);
+            dlp.setMargins(UiHelper.dp(this, 56), 0, UiHelper.dp(this, 14), 0);
             cur.card.addView(divider, dlp);
         }
         cur.card.addView(row);
@@ -352,14 +343,14 @@ public class SettingsActivity extends AppCompatActivity {
         r.setBackgroundResource(R.drawable.bg_row_ripple_gray);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setMinimumHeight(UiHelper.dp(this, 78));
+        r.setMinimumHeight(UiHelper.dp(this, 72));
         r.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-        r.setPadding(UiHelper.dp(this, 8), UiHelper.dp(this, 13), UiHelper.dp(this, 8), UiHelper.dp(this, 13));
+        r.setPadding(UiHelper.dp(this, 16), UiHelper.dp(this, 13), UiHelper.dp(this, 14), UiHelper.dp(this, 13));
 
         ImageView iv = new ImageView(this);
         iv.setImageResource(iconRes);
-        iv.setImageTintList(ColorStateList.valueOf(0xFFD9DBE0));
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(UiHelper.dp(this, 24), UiHelper.dp(this, 24));
+        iv.setImageTintList(ColorStateList.valueOf(0xFFB7F34D));
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(UiHelper.dp(this, 22), UiHelper.dp(this, 22));
         ilp.setMarginEnd(UiHelper.dp(this, 16));
         r.addView(iv, ilp);
         return r;
@@ -368,8 +359,8 @@ public class SettingsActivity extends AppCompatActivity {
     private static void applySwitchStyle(Switch sw, boolean checked) {
         sw.setThumbTintMode(PorterDuff.Mode.SRC_IN);
         sw.setTrackTintMode(PorterDuff.Mode.SRC_IN);
-        sw.setThumbTintList(ColorStateList.valueOf(checked ? 0xFFFFFFFF : 0xFFE4E7EE));
-        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0xFF669DF6 : 0xFF2B313C));
+        sw.setThumbTintList(ColorStateList.valueOf(checked ? 0xFF090B0E : 0xFF939AA8));
+        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0xFFB7F34D : 0xFF232833));
     }
 
     private void addS(@DrawableRes int iconRes, String t, String s, boolean def, java.util.function.Consumer<Boolean> cb) {

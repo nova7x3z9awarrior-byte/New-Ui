@@ -8,7 +8,7 @@ android {
 
   defaultConfig {
     applicationId = "com.aistudio.nexaplayer.nx30vp"
-    minSdk = 24
+    minSdk = 26
     targetSdk = 36
     versionCode = 7
     versionName = "3.0"
@@ -70,9 +70,7 @@ dependencies {
   implementation("androidx.recyclerview:recyclerview:1.3.2")
   implementation("androidx.biometric:biometric:1.1.0")
   implementation("androidx.core:core:1.18.0")
-  implementation("androidx.media3:media3-exoplayer:1.11.1")
-  implementation("androidx.media3:media3-common:1.11.1")
-  implementation("org.videolan.android:libvlc-all:3.5.1")
+  implementation("dev.jdtech.mpv:libmpv:1.0.0")
   // Unused dependencies removed/commented out to reduce APK size:
   // implementation(libs.androidx.core.ktx)
 
